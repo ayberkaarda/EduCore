@@ -18,7 +18,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 public abstract class AbstractIntegrationTest {
 
     @ServiceConnection
-    protected static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:15")
+    protected static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:19")
             .withDatabaseName("educore_test")
             .withUsername("educore_test")
             // Every cached Spring context keeps its own connection pool (10) open against this one container;

@@ -157,7 +157,7 @@ Both images are multi-stage, built from source, pinned by digest and run as non-
 |---|---|---|---|
 | `Dockerfile` (backend) | `maven:3.9-eclipse-temurin-25` | `eclipse-temurin:25-jre-alpine` | uid 10001 `educore` |
 | `frontend/Dockerfile` | `node:24-alpine`, `npm ci`, `npm run build` (output `dist/client`) | `nginxinc/nginx-unprivileged:1.30-alpine`, port 8080 | uid 101 `nginx` |
-| `infra/backup/Dockerfile` | n/a | `postgres:15-alpine` + supercronic + rclone (Alpine packages), base image's `gosu` removed | uid 70 `postgres` |
+| `infra/backup/Dockerfile` | n/a | `postgres:19-alpine` + supercronic + rclone (Alpine packages), base image's `gosu` removed | uid 70 `postgres` |
 
 The backup sidecar deletes `/usr/local/bin/gosu` from the `postgres` base image: the base ships it only for the
 root-to-`postgres` step-down in `docker-entrypoint.sh`, which the sidecar never runs (`USER postgres`, own entrypoint).

@@ -53,7 +53,7 @@ Every item below maps to code in this repository.
 | Server and drivers | Tomcat, PostgreSQL JDBC, Bouncy Castle | 11.0.27, 42.7.14 (Spring Boot BOM); 1.85.2 (Spring Cloud BOM) |
 | Metrics | Micrometer Prometheus registry | Spring Boot BOM |
 | Boilerplate | Lombok | 1.18.48 (Spring Boot BOM) |
-| Database | PostgreSQL | `postgres:15`, pinned by digest |
+| Database | PostgreSQL | `postgres:19`, pinned by digest |
 | Migrations | Flyway Core + `flyway-database-postgresql` | 12.4.0 (Spring Boot BOM, `spring-boot-starter-flyway`) |
 | Tests | JUnit 5, Testcontainers (PostgreSQL), Spring Batch Test, Spring Security Test, ArchUnit | Testcontainers 2.0.5 (Spring Boot BOM), ArchUnit 1.4.1 |
 | Coverage and SBOM | JaCoCo Maven plugin, CycloneDX Maven plugin | 0.8.15, 2.9.3 (Spring Boot BOM) |
@@ -85,7 +85,7 @@ flowchart LR
             jobs["Scheduled work<br/>inbox poller and Spring Batch jobs,<br/>webhook dispatcher, purge, retention"]
             mgmt["Actuator<br/>management :9090, never published"]
         end
-        db[("postgres-db: PostgreSQL 15<br/>owner role for Flyway,<br/>DML-only runtime role")]
+        db[("postgres-db: PostgreSQL 19<br/>owner role for Flyway,<br/>DML-only runtime role")]
         backup["backup sidecar<br/>pg_dump daily, 14 daily + 8 weekly"]
         ledger[("educore_erasure_ledger volume<br/>append-only erasure ledger")]
     end

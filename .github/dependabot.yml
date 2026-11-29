@@ -10,6 +10,13 @@ updates:
       day: monday
     open-pull-requests-limit: 3
     groups:
+      # Spring Boot and the Spring Cloud release train only work in matching pairs (Boot 4.2 needs Cloud 2026.0
+      # and the other way round), so they always arrive together, whatever the update type. A dependency joins
+      # the first group it matches, so this group comes first.
+      spring-boot-cloud:
+        patterns:
+          - "org.springframework.boot:*"
+          - "org.springframework.cloud:*"
       maven-minor-patch:
         update-types: ["minor", "patch"]
       maven-major:

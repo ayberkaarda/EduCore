@@ -53,7 +53,7 @@ Aşağıdaki her madde bu depodaki koda dayanır.
 | Sunucu ve sürücüler | Tomcat, PostgreSQL JDBC, Bouncy Castle | 11.0.27, 42.7.14 (Spring Boot BOM); 1.85.2 (Spring Cloud BOM) |
 | Metrikler | Micrometer Prometheus kayıt defteri | Spring Boot BOM |
 | Kalıp kod | Lombok | 1.18.48 (Spring Boot BOM) |
-| Veritabanı | PostgreSQL | `postgres:15`, özetle (digest) sabitlenmiş |
+| Veritabanı | PostgreSQL | `postgres:19`, özetle (digest) sabitlenmiş |
 | Göçler | Flyway Core + `flyway-database-postgresql` | 12.4.0 (Spring Boot BOM, `spring-boot-starter-flyway`) |
 | Testler | JUnit 5, Testcontainers (PostgreSQL), Spring Batch Test, Spring Security Test, ArchUnit | Testcontainers 2.0.5 (Spring Boot BOM), ArchUnit 1.4.1 |
 | Kapsam ve SBOM | JaCoCo Maven eklentisi, CycloneDX Maven eklentisi | 0.8.15, 2.9.3 (Spring Boot BOM) |
@@ -85,7 +85,7 @@ flowchart LR
             jobs["Zamanlanmış işler<br/>gelen kutusu yoklayıcısı ve Spring Batch işleri,<br/>webhook gönderici, temizleme, saklama"]
             mgmt["Actuator<br/>yönetim :9090, asla dışarı açılmaz"]
         end
-        db[("postgres-db: PostgreSQL 15<br/>Flyway için sahip rolü,<br/>yalnızca DML çalışma rolü")]
+        db[("postgres-db: PostgreSQL 19<br/>Flyway için sahip rolü,<br/>yalnızca DML çalışma rolü")]
         backup["yedekleme yan konteyneri<br/>günlük pg_dump, 14 günlük + 8 haftalık"]
         ledger[("educore_erasure_ledger birimi<br/>yalnızca eklemeli silme defteri")]
     end

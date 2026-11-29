@@ -14,29 +14,43 @@
 #                               container ports to a host-network build.
 #   TESTCONTAINERS_DOCKER_HOST  daemon endpoint for the test run (build stage only; not in the final image).
 #   SKIP_TESTS=true             runs `mvn package -Dmaven.test.skip=true` (local compose builds; tests already ran in CI).
+#   MAVEN_MIRROR_URL            optional mirror of Maven Central (CI passes one because repo.maven.apache.org
+#                               rate-limits GitHub runners); empty means Central itself. Checksums are strict.
 #
 # Base images are pinned by digest; Dependabot (.github/dependabot.yml) proposes digest updates weekly.
 
 FROM maven:3.9-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976 AS build
 ARG SKIP_TESTS=false
 ARG TESTCONTAINERS_DOCKER_HOST=""
+ARG MAVEN_MIRROR_URL=""
 WORKDIR /workspace
+
+# Maven settings of the build stage: a Central mirror only when MAVEN_MIRROR_URL is set.
+RUN set -eu; \
+    if [ -n "$MAVEN_MIRROR_URL" ]; then \
+      printf '<settings><mirrors><mirror><id>central-mirror</id><mirrorOf>central</mirrorOf><url>%s</url></mirror></mirrors></settings>\n' \
+        "$MAVEN_MIRROR_URL" > /workspace/maven-settings.xml; \
+    else \
+      printf '<settings/>\n' > /workspace/maven-settings.xml; \
+    fi
 
 COPY pom.xml ./
 # Resolve plugins and dependencies in a cached layer that only changes with pom.xml.
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -q dependency:resolve dependency:resolve-plugins
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -B -ntp -q -s /workspace/maven-settings.xml --strict-checksums dependency:resolve dependency:resolve-plugins
 
 COPY src ./src
 RUN --mount=type=cache,target=/root/.m2 \
     set -eu; \
     if [ "$SKIP_TESTS" = "true" ]; then \
-      mvn -B -ntp -Dmaven.test.skip=true package; \
+      mvn -B -ntp -s /workspace/maven-settings.xml --strict-checksums -Dmaven.test.skip=true package; \
     else \
       if [ -z "$TESTCONTAINERS_DOCKER_HOST" ]; then \
         echo "SKIP_TESTS=false needs a Docker daemon for Testcontainers: pass --network host and --build-arg TESTCONTAINERS_DOCKER_HOST=tcp://127.0.0.1:<port> (docs/ops/CI.md), or --build-arg SKIP_TESTS=true" >&2; \
         exit 1; \
       fi; \
-      DOCKER_HOST="$TESTCONTAINERS_DOCKER_HOST" TESTCONTAINERS_HOST_OVERRIDE=localhost mvn -B -ntp verify; \
+      DOCKER_HOST="$TESTCONTAINERS_DOCKER_HOST" TESTCONTAINERS_HOST_OVERRIDE=localhost \
+        mvn -B -ntp -s /workspace/maven-settings.xml --strict-checksums verify; \
     fi; \
     cp target/educore-*.jar /workspace/app.jar
 

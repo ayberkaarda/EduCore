@@ -15,7 +15,7 @@
 #   --min-accounts N    Minimum rows in account (default: 1). A schema-only or emptied dump fails.
 #                       When flyway_schema_history is required it must hold at least one successful migration.
 #
-# Environment: BACKUP_VERIFY_IMAGE overrides the PostgreSQL image (default pinned postgres:15-alpine).
+# Environment: BACKUP_VERIFY_IMAGE overrides the PostgreSQL image (default pinned postgres:19-alpine).
 # Exit codes: 0 verified and within RPO, 1 usage, restore or content-check failure, 3 restored and
 # checked but older than the RPO target.
 # Requires only a Docker CLI; works in Git Bash on Windows and in Linux shells. The throwaway
@@ -25,7 +25,7 @@ set -euo pipefail
 # Git Bash would otherwise rewrite container paths such as /backups into Windows paths.
 export MSYS_NO_PATHCONV=1
 
-IMAGE="${BACKUP_VERIFY_IMAGE:-postgres:15-alpine@sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81}"
+IMAGE="${BACKUP_VERIFY_IMAGE:-postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f}"
 volume="educore_backups"
 dir=""
 file=""

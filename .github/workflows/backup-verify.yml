@@ -21,6 +21,10 @@ concurrency:
   group: backup-verify-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Maven Central mirror for the backend image build (repo.maven.apache.org rate-limits GitHub runners).
+  MAVEN_MIRROR_URL: https://maven-central.storage-download.googleapis.com/maven2
+
 jobs:
   verify:
     runs-on: ubuntu-24.04
