@@ -2,7 +2,7 @@
 
 **English** | [Türkçe](./README.tr.md)
 
-EduCore is a course and student management system for one institution, with a **Spring Boot 3.5** API, a **React Router 7** frontend and **PostgreSQL**. It keeps accounts, courses and enrollments, imports students and courses from CSV files with row-level reports, sends signed webhooks, publishes a prerendered public course catalog, and covers the account lifecycle from creation to erasure, including backups that never bring an erased person back.
+EduCore is a course and student management system for one institution, with a **Spring Boot 3.5** API, a **React Router 8** frontend and **PostgreSQL**. It keeps accounts, courses and enrollments, imports students and courses from CSV files with row-level reports, sends signed webhooks, publishes a prerendered public course catalog, and covers the account lifecycle from creation to erasure, including backups that never bring an erased person back.
 
 > **Project status:** release 1.0.0 (2026-10-02, [CHANGELOG](CHANGELOG.md)). The hardening program P0–P10 is complete. The release was checked with a threat model, a static audit and attack tests; the findings, their fixes and the remaining risks are listed in [Security status](#security-status). Read it before running EduCore anywhere other than a local machine.
 
@@ -35,7 +35,7 @@ Every item below maps to code in this repository.
 - **Weather widget** (`weather`): `GET /api/v1/weather` returns current weather for İstanbul, Ankara and İzmir from Open-Meteo through an OpenFeign client, with a 5-minute cache and a per-account limit; it requires a signed-in user.
 - **Configuration and migrations** (`config`): environment-first configuration with `dev`, `test` and `prod` profiles; `prod` refuses to start when a required variable is missing or unsafe (`ProdStartupGuard`, `DevSeedAccountGuard`). Flyway owns the schema (`V1`–`V42`) and migrates as the owner role, while the application uses a least-privilege runtime role.
 - **Health and metrics**: Spring Boot Actuator with a Prometheus registry on management port 9090, which is never published.
-- **Frontend** (`frontend/app`): React Router 7 framework mode with TypeScript. The admin screens cover students, users, courses, enrollments, imports, job logs, security events, IP deny rules, IP allocations and webhooks; users get their profile, enrollments, password change, data export and account deletion. Access tokens are kept in memory only. Light and dark themes follow the [brand identity](docs/brand/BRAND_IDENTITY.md).
+- **Frontend** (`frontend/app`): React Router 8 framework mode with TypeScript. The admin screens cover students, users, courses, enrollments, imports, job logs, security events, IP deny rules, IP allocations and webhooks; users get their profile, enrollments, password change, data export and account deletion. Access tokens are kept in memory only. Light and dark themes follow the [brand identity](docs/brand/BRAND_IDENTITY.md).
 
 ## Tech stack
 
@@ -57,11 +57,11 @@ Every item below maps to code in this repository.
 | Tests | JUnit 5, Testcontainers (PostgreSQL), Spring Batch Test, Spring Security Test, ArchUnit | Testcontainers 1.21.4 (Spring Boot BOM), ArchUnit 1.4.1 |
 | Coverage and SBOM | JaCoCo Maven plugin, CycloneDX Maven plugin | 0.8.15, 2.9.3 |
 | Build | Maven Wrapper | Maven 3.9.16 (`.mvn/wrapper/maven-wrapper.properties`) |
-| Frontend | React, React DOM; React Router (framework mode, `@react-router/dev` and `@react-router/node`) | ^19.2.7; ^7.18.4 |
+| Frontend | React, React DOM; React Router (framework mode, `@react-router/dev` and `@react-router/node`) | ^19.2.7; ^8.5.3 |
 | Frontend data and forms | `@tanstack/react-query` ^5.104.0, axios ^1.20.0, react-hook-form ^7.89.0, zod ^4.6.5 | `frontend/package.json` |
 | UI helpers | lucide-react ^1.23.0, `@fontsource/ibm-plex-sans` and `@fontsource/ibm-plex-mono` ^5.0.0 | `frontend/package.json` |
-| Frontend build and tests | TypeScript ~5.9.3, Vite ^8.1.1, ESLint ^10.6.0, Vitest ^5.0.3, Testing Library, MSW ^3.0.1, Lighthouse CI ^0.15.1 | `frontend/package.json` (Node 22 or newer) |
-| Containers | `maven:3.9-eclipse-temurin-21` build, `eclipse-temurin:21-jre-alpine` runtime (uid 10001); `node:22-alpine` build, `nginxinc/nginx-unprivileged:1.30-alpine` runtime; all pinned by digest | `Dockerfile`, `frontend/Dockerfile` |
+| Frontend build and tests | TypeScript ~5.9.3, Vite ^8.1.1, ESLint ^10.6.0, Vitest ^5.0.3, Testing Library, MSW ^3.0.1, Lighthouse CI ^0.15.1 | `frontend/package.json` (Node 24 or newer) |
+| Containers | `maven:3.9-eclipse-temurin-21` build, `eclipse-temurin:21-jre-alpine` runtime (uid 10001); `node:24-alpine` build, `nginxinc/nginx-unprivileged:1.30-alpine` runtime; all pinned by digest | `Dockerfile`, `frontend/Dockerfile` |
 | Edge and operations | nginx (TLS edge), certbot v5.8.0, backup sidecar with `pg_dump`, supercronic and rclone | `docker-compose.prod.yml`, `infra/` |
 
 ## Architecture
@@ -349,7 +349,7 @@ Backend code under `src/main/java/com/educore` is organized by feature, with sha
 | `config` | `EduCoreProperties`, `ProdStartupGuard`, `DevSeedAccountGuard`, `MigrationRoleFlywayConfig`, `ForwardedHeadersConfig`, `AdminBootstrap` |
 | `entity`, `repository`, `service` | Shared JPA entities, repositories and `AccountCredentialService` |
 | `src/main/resources` | `application.yml`, `application-{dev,test,prod}.yml`, `db/migration` (Flyway `V1`–`V42`), `db/seed/dev` (demo seed), `security/common-passwords.txt` |
-| `frontend/app` | React Router 7 app: `routes/`, `features/` (one folder per screen group), `components/`, `lib/api.ts` (single API client with refresh handling), `public-site/`, `seo/`, `styles/` |
+| `frontend/app` | React Router 8 app: `routes/`, `features/` (one folder per screen group), `components/`, `lib/api.ts` (single API client with refresh handling), `public-site/`, `seo/`, `styles/` |
 | `frontend/scripts`, `frontend/tests` | Prerender post-processing, SEO file generation and checks; Vitest tests |
 | `infra/` | Production nginx (`infra/nginx`), PostgreSQL role scripts (`infra/postgres`), backup sidecar (`infra/backup`), budget alerts (`infra/cloud`), Prometheus alert examples (`infra/monitoring`) |
 | `scripts/` | `backup/` (restore, post-restore, verification, drill), `preflight.sh`, `check-env-docs.sh`, `scan-secrets.sh`, `zap-local.sh` |
@@ -526,7 +526,7 @@ The Vite dev server runs on port 3000 (the origin the `dev` profile allows for C
 
    On Windows use `mvnw.cmd spring-boot:run`. Actuator is then at `http://localhost:9090/actuator/health`.
 
-4. Run the frontend (Node 22 or newer):
+4. Run the frontend (Node 24 or newer):
 
    ```bash
    cd frontend

@@ -2,7 +2,7 @@
 
 [English](./README.md) | **Türkçe**
 
-EduCore, tek bir kurum için geliştirilmiş bir ders ve öğrenci yönetim sistemidir: **Spring Boot 3.5** API'si, **React Router 7** arayüzü ve **PostgreSQL**. Hesapları, dersleri ve ders kayıtlarını tutar; öğrenci ve dersleri satır düzeyinde raporlu CSV dosyalarından içe aktarır, imzalı webhook'lar gönderir, önceden oluşturulmuş (prerender) herkese açık bir ders kataloğu yayımlar ve hesabın oluşturulmasından silinmesine kadar tüm yaşam döngüsünü yönetir; silinmiş bir kişiyi hiçbir zaman geri getirmeyen yedekler de buna dahildir.
+EduCore, tek bir kurum için geliştirilmiş bir ders ve öğrenci yönetim sistemidir: **Spring Boot 3.5** API'si, **React Router 8** arayüzü ve **PostgreSQL**. Hesapları, dersleri ve ders kayıtlarını tutar; öğrenci ve dersleri satır düzeyinde raporlu CSV dosyalarından içe aktarır, imzalı webhook'lar gönderir, önceden oluşturulmuş (prerender) herkese açık bir ders kataloğu yayımlar ve hesabın oluşturulmasından silinmesine kadar tüm yaşam döngüsünü yönetir; silinmiş bir kişiyi hiçbir zaman geri getirmeyen yedekler de buna dahildir.
 
 > **Proje durumu:** 1.0.0 sürümü (2026-10-02, [CHANGELOG](CHANGELOG.md)). P0–P10 güçlendirme programı tamamlandı. Sürüm bir tehdit modeli, statik bir denetim ve saldırı testleriyle değerlendirildi; bulgular, düzeltmeleri ve kalan riskler [Güvenlik durumu](#güvenlik-durumu) bölümündedir. EduCore'u yerel makine dışında bir yerde çalıştırmadan önce bu bölümü okuyun.
 
@@ -35,7 +35,7 @@ Aşağıdaki her madde bu depodaki koda dayanır.
 - **Hava durumu bileşeni** (`weather`): `GET /api/v1/weather`, İstanbul, Ankara ve İzmir için güncel hava durumunu OpenFeign istemcisiyle Open-Meteo'dan alır; 5 dakikalık önbellek ve hesap başına sınır vardır; oturum açmış kullanıcı gerektirir.
 - **Yapılandırma ve göçler** (`config`): `dev`, `test` ve `prod` profilleriyle ortam değişkeni öncelikli yapılandırma; zorunlu bir değişken eksik ya da güvensizse `prod` başlamayı reddeder (`ProdStartupGuard`, `DevSeedAccountGuard`). Şemayı Flyway yönetir (`V1`–`V42`) ve sahip rolüyle göç ettirir; uygulama en az yetkili bir çalışma rolü kullanır.
 - **Sağlık ve metrikler**: Prometheus kayıt defteriyle Spring Boot Actuator, hiçbir zaman dışarı açılmayan 9090 yönetim portunda çalışır.
-- **Arayüz** (`frontend/app`): TypeScript ile React Router 7 framework kipi. Yönetici ekranları öğrencileri, kullanıcıları, dersleri, ders kayıtlarını, içe aktarmaları, iş kayıtlarını, güvenlik olaylarını, IP engelleme kurallarını, IP atamalarını ve webhook'ları kapsar. Kullanıcılar profillerini, ders kayıtlarını, parola değiştirmeyi, veri dışa aktarmayı ve hesap silmeyi kullanır. Erişim belirteçleri yalnızca bellekte tutulur. Açık ve koyu tema [marka kimliğini](docs/brand/BRAND_IDENTITY.md) izler.
+- **Arayüz** (`frontend/app`): TypeScript ile React Router 8 framework kipi. Yönetici ekranları öğrencileri, kullanıcıları, dersleri, ders kayıtlarını, içe aktarmaları, iş kayıtlarını, güvenlik olaylarını, IP engelleme kurallarını, IP atamalarını ve webhook'ları kapsar. Kullanıcılar profillerini, ders kayıtlarını, parola değiştirmeyi, veri dışa aktarmayı ve hesap silmeyi kullanır. Erişim belirteçleri yalnızca bellekte tutulur. Açık ve koyu tema [marka kimliğini](docs/brand/BRAND_IDENTITY.md) izler.
 
 ## Teknoloji yığını
 
@@ -57,11 +57,11 @@ Aşağıdaki her madde bu depodaki koda dayanır.
 | Testler | JUnit 5, Testcontainers (PostgreSQL), Spring Batch Test, Spring Security Test, ArchUnit | Testcontainers 1.21.4 (Spring Boot BOM), ArchUnit 1.4.1 |
 | Kapsam ve SBOM | JaCoCo Maven eklentisi, CycloneDX Maven eklentisi | 0.8.15, 2.9.3 |
 | Derleme | Maven Wrapper | Maven 3.9.16 (`.mvn/wrapper/maven-wrapper.properties`) |
-| Ön yüz | React, React DOM; React Router (framework kipi, `@react-router/dev` ve `@react-router/node`) | ^19.2.7; ^7.18.4 |
+| Ön yüz | React, React DOM; React Router (framework kipi, `@react-router/dev` ve `@react-router/node`) | ^19.2.7; ^8.5.3 |
 | Ön yüz veri ve formlar | `@tanstack/react-query` ^5.104.0, axios ^1.20.0, react-hook-form ^7.89.0, zod ^4.6.5 | `frontend/package.json` |
 | Arayüz yardımcıları | lucide-react ^1.23.0, `@fontsource/ibm-plex-sans` ve `@fontsource/ibm-plex-mono` ^5.0.0 | `frontend/package.json` |
-| Ön yüz derleme ve test | TypeScript ~5.9.3, Vite ^8.1.1, ESLint ^10.6.0, Vitest ^5.0.3, Testing Library, MSW ^3.0.1, Lighthouse CI ^0.15.1 | `frontend/package.json` (Node 22 ya da üstü) |
-| Konteynerler | Derleme `maven:3.9-eclipse-temurin-21`, çalışma `eclipse-temurin:21-jre-alpine` (uid 10001); derleme `node:22-alpine`, çalışma `nginxinc/nginx-unprivileged:1.30-alpine`; hepsi özetle sabitlenmiş | `Dockerfile`, `frontend/Dockerfile` |
+| Ön yüz derleme ve test | TypeScript ~5.9.3, Vite ^8.1.1, ESLint ^10.6.0, Vitest ^5.0.3, Testing Library, MSW ^3.0.1, Lighthouse CI ^0.15.1 | `frontend/package.json` (Node 24 ya da üstü) |
+| Konteynerler | Derleme `maven:3.9-eclipse-temurin-21`, çalışma `eclipse-temurin:21-jre-alpine` (uid 10001); derleme `node:24-alpine`, çalışma `nginxinc/nginx-unprivileged:1.30-alpine`; hepsi özetle sabitlenmiş | `Dockerfile`, `frontend/Dockerfile` |
 | Uç katman ve operasyon | nginx (TLS uç katmanı), certbot v5.8.0, `pg_dump`, supercronic ve rclone içeren yedekleme yan konteyneri | `docker-compose.prod.yml`, `infra/` |
 
 ## Mimari
@@ -349,7 +349,7 @@ flowchart TD
 | `config` | `EduCoreProperties`, `ProdStartupGuard`, `DevSeedAccountGuard`, `MigrationRoleFlywayConfig`, `ForwardedHeadersConfig`, `AdminBootstrap` |
 | `entity`, `repository`, `service` | Ortak JPA varlıkları, depolar ve `AccountCredentialService` |
 | `src/main/resources` | `application.yml`, `application-{dev,test,prod}.yml`, `db/migration` (Flyway `V1`–`V42`), `db/seed/dev` (demo verisi), `security/common-passwords.txt` |
-| `frontend/app` | React Router 7 uygulaması: `routes/`, `features/` (her ekran grubu için bir klasör), `components/`, `lib/api.ts` (yenilemeyi yöneten tek API istemcisi), `public-site/`, `seo/`, `styles/` |
+| `frontend/app` | React Router 8 uygulaması: `routes/`, `features/` (her ekran grubu için bir klasör), `components/`, `lib/api.ts` (yenilemeyi yöneten tek API istemcisi), `public-site/`, `seo/`, `styles/` |
 | `frontend/scripts`, `frontend/tests` | Prerender sonrası işlemler, SEO dosyası üretimi ve denetimleri; Vitest testleri |
 | `infra/` | Üretim nginx'i (`infra/nginx`), PostgreSQL rol betikleri (`infra/postgres`), yedekleme yan konteyneri (`infra/backup`), bütçe uyarıları (`infra/cloud`), Prometheus uyarı örnekleri (`infra/monitoring`) |
 | `scripts/` | `backup/` (geri yükleme, geri yükleme sonrası, doğrulama, tatbikat), `preflight.sh`, `check-env-docs.sh`, `scan-secrets.sh`, `zap-local.sh` |
@@ -526,7 +526,7 @@ Vite geliştirme sunucusu 3000 portunda çalışır (`dev` profilinin CORS ve ye
 
    Windows'ta `mvnw.cmd spring-boot:run` kullanın. Actuator bu durumda `http://localhost:9090/actuator/health` adresindedir.
 
-4. Ön yüzü çalıştırın (Node 22 ya da üstü):
+4. Ön yüzü çalıştırın (Node 24 ya da üstü):
 
    ```bash
    cd frontend
