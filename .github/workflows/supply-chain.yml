@@ -23,6 +23,9 @@ concurrency:
 env:
   TRIVY_IMAGE: aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa
   GITLEAKS_IMAGE: zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+  # The Maven wrapper downloads its distribution from Google's Maven Central mirror: repo.maven.apache.org
+  # rate-limits GitHub runners (HTTP 429). The zip is checked against distributionSha256Sum either way.
+  MVNW_REPOURL: https://maven-central.storage-download.googleapis.com/maven2
 
 jobs:
   secrets:
@@ -69,6 +72,14 @@ jobs:
           restore-keys: |
             maven-${{ runner.os }}-
             setup-java-${{ runner.os }}-x64-maven-
+
+      # The Maven distribution the wrapper downloads (repo.maven.apache.org is rate-limited for runners as well).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            setup-java-${{ runner.os }}-x64-maven-wrapper-
 
       # Trivy reads ~/.m2 to resolve the dependency tree; a populated cache avoids hundreds of
       # anonymous requests to Maven Central (which answers with HTTP 429 and blocks the runner IP).
@@ -117,7 +128,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "22"
+          node-version: "24"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 

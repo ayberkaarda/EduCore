@@ -1,7 +1,7 @@
 # EduCore Architecture
 
 This document describes the system as it is implemented in this repository: a Spring Boot 4.1 / Java 25
-backend (`src/main/java/com/educore`), a React Router 7 frontend (`frontend/`), PostgreSQL 15, and the Docker
+backend (`src/main/java/com/educore`), a React Router 8 frontend (`frontend/`), PostgreSQL 15, and the Docker
 Compose deployment (`docker-compose*.yml`, `infra/`). The reasons behind the main choices are recorded as
 Architecture Decision Records in [`docs/adr/`](adr/README.md).
 

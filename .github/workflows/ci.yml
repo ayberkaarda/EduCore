@@ -17,6 +17,11 @@ concurrency:
   # Never cancel a tag build half-way through a push.
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
+env:
+  # The Maven wrapper downloads its distribution from Google's Maven Central mirror: repo.maven.apache.org
+  # rate-limits GitHub runners (HTTP 429). The zip is checked against distributionSha256Sum either way.
+  MVNW_REPOURL: https://maven-central.storage-download.googleapis.com/maven2
+
 jobs:
   backend:
     name: Backend (mvn verify, JaCoCo gate)
@@ -43,6 +48,14 @@ jobs:
           restore-keys: |
             maven-${{ runner.os }}-
             setup-java-${{ runner.os }}-x64-maven-
+
+      # The Maven distribution the wrapper downloads (repo.maven.apache.org is rate-limited for runners as well).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            setup-java-${{ runner.os }}-x64-maven-wrapper-
 
       # Unit tests, Testcontainers integration tests (Docker is available on the runner), ArchUnit, the OpenAPI
       # drift check, and the JaCoCo coverage rule on auth/security/ipaccess/ingestion (jacoco:check fails the build).
@@ -92,6 +105,14 @@ jobs:
             maven-${{ runner.os }}-
             setup-java-${{ runner.os }}-x64-maven-
 
+      # The Maven distribution the wrapper downloads (repo.maven.apache.org is rate-limited for runners as well).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            setup-java-${{ runner.os }}-x64-maven-wrapper-
+
       # src/test/java/com/educore/attacks/**: excluded from the default build (pom.xml excludedGroups) and run
       # here on their own. A failing test means an attack succeeded (each test's Javadoc describes the attack and the expected defence). Coverage
       # of this partial run is not meaningful, so the JaCoCo gate stays in the backend job.
@@ -120,7 +141,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "22"
+          node-version: "24"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -204,7 +225,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "22"
+          node-version: "24"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 

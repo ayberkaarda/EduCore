@@ -5,8 +5,11 @@ import com.educore.entity.JobLogStatus;
 import com.educore.lifecycle.AccountPurger;
 import com.educore.lifecycle.ErasureLedger;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.SmartLifecycle;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -48,12 +51,27 @@ class IngestionRetentionIT extends IngestionIntegrationSupport {
     @Autowired
     private PlatformTransactionManager transactionManager;
 
+    @Autowired
+    @Qualifier(IngestionFlowConfig.INBOX_ADAPTER_ID)
+    private SmartLifecycle inboxAdapter;
+
     private final List<Path> created = new ArrayList<>();
 
     @DynamicPropertySource
     static void retainProcessedFiles(DynamicPropertyRegistry registry) {
         registry.add("educore.ingestion.retain-processed-days", () -> "3");
         registry.add("educore.ingestion.retain-failed-days", () -> "7");
+    }
+
+    /**
+     * This context shares the ingestion folders of the other ingestion tests and stays cached after this class
+     * ran. A running poller here would pick up their inbox files and keep them in done/ (retained), which broke
+     * IngestionDirectoryProtocolIT depending on the class order. These tests import directly, so the poller is
+     * stopped; a property cannot do it, because the superclass registers poller-enabled after this class.
+     */
+    @BeforeEach
+    void stopInboxPoller() {
+        inboxAdapter.stop();
     }
 
     @AfterEach
