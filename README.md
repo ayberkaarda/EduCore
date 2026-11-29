@@ -61,7 +61,7 @@ Every item below maps to code in this repository.
 | Frontend data and forms | `@tanstack/react-query` ^5.104.0, axios ^1.20.0, react-hook-form ^7.89.0, zod ^4.6.5 | `frontend/package.json` |
 | UI helpers | lucide-react ^1.23.0, `@fontsource/ibm-plex-sans` and `@fontsource/ibm-plex-mono` ^5.0.0 | `frontend/package.json` |
 | Frontend build and tests | TypeScript ~5.9.3, Vite ^8.1.1, ESLint ^10.6.0, Vitest ^5.0.3, Testing Library, MSW ^3.0.1, Lighthouse CI ^0.15.1 | `frontend/package.json` (Node 22 or newer) |
-| Containers | `maven:3.9-eclipse-temurin-21` build, `eclipse-temurin:21-jre-alpine` runtime (uid 10001); `node:22-alpine` build, `nginxinc/nginx-unprivileged:1.30-alpine` runtime; all pinned by digest | `Dockerfile`, `frontend/Dockerfile` |
+| Containers | `maven:3.9-eclipse-temurin-25` build, `eclipse-temurin:25-jre-alpine` runtime (uid 10001); `node:22-alpine` build, `nginxinc/nginx-unprivileged:1.30-alpine` runtime; all pinned by digest | `Dockerfile`, `frontend/Dockerfile` |
 | Edge and operations | nginx (TLS edge), certbot v5.8.0, backup sidecar with `pg_dump`, supercronic and rclone | `docker-compose.prod.yml`, `infra/` |
 
 ## Architecture
@@ -518,7 +518,7 @@ The Vite dev server runs on port 3000 (the origin the `dev` profile allows for C
 
    With a single local database user, export `EDUCORE_DB_USERNAME` and `EDUCORE_DB_PASSWORD` instead of the four role variables: the pool falls back to them and Flyway then uses the pool's role (only `prod` insists on two different roles). `EDUCORE_LOGIN_PEPPER`, `EDUCORE_ENCRYPTION_KEY` and `EDUCORE_ERASURE_LEDGER_FILE` are optional in `dev`: without the first two a random per-process value is used (lockout counters reset and stored webhook secrets become unreadable on restart), and without the third no ledger file is written.
 
-3. Run the backend (Java 21). It listens on port 8080 and Actuator on 9090:
+3. Run the backend (Java 25). It listens on port 8080 and Actuator on 9090:
 
    ```bash
    ./mvnw spring-boot:run

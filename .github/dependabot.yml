@@ -36,6 +36,13 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    # The JDK follows LTS releases only (21, 25, ...), so major tag bumps such as 26 (and Maven 4) are ignored and the next
+    # LTS is adopted deliberately. Digest and patch updates within the current major still arrive.
+    ignore:
+      - dependency-name: "eclipse-temurin"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "maven"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "build(docker)"
 

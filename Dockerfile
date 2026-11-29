@@ -17,7 +17,7 @@
 #
 # Base images are pinned by digest; Dependabot (.github/dependabot.yml) proposes digest updates weekly.
 
-FROM maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320 AS build
+FROM maven:3.9-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976 AS build
 ARG SKIP_TESTS=false
 ARG TESTCONTAINERS_DOCKER_HOST=""
 WORKDIR /workspace
@@ -40,7 +40,7 @@ RUN --mount=type=cache,target=/root/.m2 \
     fi; \
     cp target/educore-*.jar /workspace/app.jar
 
-FROM eclipse-temurin:21-jre-alpine@sha256:51ab5e3302e7141ce665ca3ea85e8b5cd648eafbc3c0c90dd79d6537684e4555
+FROM eclipse-temurin:25-jre-alpine@sha256:69c2a26e9894016e274c880fa542956d005b3755f84db765145185e87405bd89
 WORKDIR /app
 
 # Fixed non-root uid/gid 10001 so bind-mounted folders (csv_uploads) can be chowned predictably on Linux hosts.
