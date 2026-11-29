@@ -21,9 +21,20 @@ export function localizedPath(locale, path) {
   return path === '/' ? `/${locale}` : `/${locale}${path}`
 }
 
+/**
+ * The page path of a single-fetch data request: React Router 8 hands loaders the data URL itself
+ * ("/en.data", "/_.data", "/en/courses.data"), so the suffix is removed before the path is interpreted.
+ */
+function pagePath(pathname) {
+  if (pathname.endsWith('/_.data')) return pathname.slice(0, -'_.data'.length) || '/'
+  if (pathname.endsWith('.data')) return pathname.slice(0, -'.data'.length) || '/'
+  return pathname
+}
+
 /** The locale of a public URL path: "/en" and "/en/..." are English, everything else Turkish. */
 export function localeFromPath(pathname) {
-  return pathname === '/en' || pathname.startsWith('/en/') ? 'en' : DEFAULT_LOCALE
+  const path = pagePath(pathname)
+  return path === '/en' || path.startsWith('/en/') ? 'en' : DEFAULT_LOCALE
 }
 
 /** Strips the locale prefix: "/en/courses" -> "/courses", "/en" -> "/". */

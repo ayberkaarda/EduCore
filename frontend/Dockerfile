@@ -4,7 +4,7 @@
 # which also proxies /api/ to the educore-backend service (nginx.conf).
 # Base images are pinned by digest; Dependabot (.github/dependabot.yml) proposes digest updates weekly.
 
-FROM node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS build
+FROM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS build
 WORKDIR /app
 # Build as the image's non-root `node` user.
 RUN chown node:node /app

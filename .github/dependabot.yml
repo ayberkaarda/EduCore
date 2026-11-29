@@ -1,6 +1,6 @@
 # Weekly dependency, base-image digest and GitHub Actions updates (docs/ops/CI.md).
-# Minor and patch updates are grouped per ecosystem to keep the PR count reviewable; major
-# updates arrive as individual PRs because they need a changelog review.
+# Updates are grouped per ecosystem to keep the PR count reviewable: one PR for minor and patch updates and one
+# for major updates, which needs a changelog review before it is merged.
 version: 2
 updates:
   - package-ecosystem: maven
@@ -8,10 +8,12 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 3
     groups:
       maven-minor-patch:
         update-types: ["minor", "patch"]
+      maven-major:
+        update-types: ["major"]
     commit-message:
       prefix: "build(deps)"
 
@@ -20,10 +22,20 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 3
     groups:
       npm-minor-patch:
         update-types: ["minor", "patch"]
+      npm-major:
+        update-types: ["major"]
+    # @types/node follows the Node runtime major (frontend/package.json engines), not the newest Node release.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # TypeScript 7 is outside typescript-eslint's peer range, so the major group could not install; remove
+      # this entry once typescript-eslint supports it.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "build(deps)"
 

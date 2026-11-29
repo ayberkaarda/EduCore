@@ -22,7 +22,7 @@ EduCore --(signed POST, course.updated)--> relay --(verify signature, POST repos
 3. Give the relay a fine-grained GitHub token with "Contents: read and write" on the repository
    (`GITHUB_DISPATCH_TOKEN`); `repository_dispatch` requires it.
 
-Relay (Node 22, no dependencies). It verifies the signature exactly as WEBHOOKS.md specifies, rejects replays
+Relay (Node 24, no dependencies). It verifies the signature exactly as WEBHOOKS.md specifies, rejects replays
 older than 5 minutes, ignores duplicate deliveries and answers within the 5-second budget:
 
 ```js

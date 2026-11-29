@@ -25,7 +25,12 @@ export async function signIn(page: Page, username: string, password: string): Pr
 
 /** Signs out through the sidebar and waits for the login screen. */
 export async function signOut(page: Page): Promise<void> {
+  // The app shows the sign-in screen at once and ends the server session in the background; wait for that call
+  // so the refresh cookie is cleared before a test inspects it.
+  const loggedOut = page.waitForResponse(response => response.request().method() === 'POST'
+    && new URL(response.url()).pathname === '/api/v1/auth/logout')
   await page.getByRole('button', { name: 'Sign out' }).click()
+  await loggedOut
   await expect(page).toHaveURL(/\/app\/login$/)
   await expect(page.getByRole('heading', { name: 'Sign in to EduCore' })).toBeVisible()
 }

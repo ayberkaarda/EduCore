@@ -18,11 +18,11 @@
 
 	<properties>
 		<java.version>25</java.version>
-		<jjwt.version>0.12.7</jjwt.version>
+		<jjwt.version>0.13.0</jjwt.version>
 		<spring-cloud.version>2025.1.5</spring-cloud.version>
-		<jacoco.version>0.8.15</jacoco.version>
-		<bucket4j.version>8.20.0</bucket4j.version>
-		<archunit.version>1.4.1</archunit.version>
+		<jacoco.version>0.8.16</jacoco.version>
+		<bucket4j.version>8.23.0</bucket4j.version>
+		<archunit.version>1.5.1</archunit.version>
 		<springdoc.version>3.2.1</springdoc.version>
 		<buildDirName>target</buildDirName>
 		<!-- P10 attacker-mode suite (src/test/java/com/educore/attacks/**, JUnit tag "attack").
@@ -32,7 +32,11 @@
 		       .\mvnw.cmd -q verify -Dgroups=attack -DexcludedGroups= -DbuildDirName=target-atk
 		     A failing attack test means the attack succeeded; see docs/security/ATTACK_RESULTS.md. -->
 		<excludedGroups>attack</excludedGroups>
-</properties>
+		<!-- Security override of a release-train managed version (Trivy gate, docs/ops/CI.md); remove it once
+		     the Spring Cloud train ships the same or a newer version. CVE-2026-8763, -13506: bcprov-jdk18on
+		     arrives through spring-cloud-starter (managed below). -->
+		<bouncycastle.version>1.87</bouncycastle.version>
+	</properties>
 
 	<dependencies>
 		<dependency>
@@ -203,6 +207,12 @@
 
 	<dependencyManagement>
 		<dependencies>
+			<!-- Explicit entry wins over the version imported from spring-cloud-dependencies. -->
+			<dependency>
+				<groupId>org.bouncycastle</groupId>
+				<artifactId>bcprov-jdk18on</artifactId>
+				<version>${bouncycastle.version}</version>
+			</dependency>
 			<dependency>
 				<groupId>org.springframework.cloud</groupId>
 				<artifactId>spring-cloud-dependencies</artifactId>
