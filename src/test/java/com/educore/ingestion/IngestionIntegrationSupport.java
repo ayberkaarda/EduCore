@@ -60,6 +60,10 @@ public abstract class IngestionIntegrationSupport extends AuthzIntegrationSuppor
         registry.add("educore.ingestion.skip-limit", () -> "5");
         registry.add("educore.ingestion.chunk-size", () -> "2");
         registry.add("educore.ingestion.threads", () -> "4");
+        // The test profile's pool of 6 is too small here: four chunk threads, the poller, and a test's own
+        // probes and lock holders (IngestionFencingIT holds a table lock while recovery waits) can need a
+        // connection at the same time, and a starved probe fails after the 30 s Hikari timeout.
+        registry.add("spring.datasource.hikari.maximum-pool-size", () -> "12");
     }
 
     private static Path createBase() {

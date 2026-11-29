@@ -41,7 +41,9 @@ test('ADMIN uploads a CSV and its job log reaches a final status', async ({ page
 
   await page.getByRole('link', { name: 'View job logs' }).click()
   await expect(page.getByRole('heading', { name: 'Job logs', level: 2 })).toBeVisible()
-  await page.getByLabel('File').fill(accepted.inboxFileName)
+  // Exact label: while the lazily loaded logs route is not rendered yet, a substring match would also hit
+  // the "CSV file (required)" input of the import screen.
+  await page.getByLabel('File', { exact: true }).fill(accepted.inboxFileName)
   await page.getByRole('button', { name: 'Apply filters' }).click()
 
   // The ingestion pipeline picks the file up from the inbox asynchronously; poll the list by reloading the
@@ -50,7 +52,8 @@ test('ADMIN uploads a CSV and its job log reaches a final status', async ({ page
   await expect(async () => {
     await page.getByRole('link', { name: 'Import CSV' }).first().click()
     await page.getByRole('link', { name: 'View job logs' }).click()
-    await page.getByLabel('File').fill(accepted.inboxFileName)
+    await expect(page.getByRole('heading', { name: 'Job logs', level: 2 })).toBeVisible()
+    await page.getByLabel('File', { exact: true }).fill(accepted.inboxFileName)
     await page.getByRole('button', { name: 'Apply filters' }).click()
     await expect(row).toHaveCount(1, { timeout: 2_000 })
     await expect(row.locator('.badge').filter({ hasText: /^(Success|Partial)$/ })).toBeVisible({ timeout: 2_000 })
