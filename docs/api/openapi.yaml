@@ -1453,6 +1453,7 @@ components:
         courseId:
           type: integer
           format: int64
+          exclusiveMinimum: 0
       required:
       - courseId
     Enrollment:
