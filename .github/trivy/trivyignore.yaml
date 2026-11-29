@@ -8,21 +8,10 @@
 #   - A dependency upgrade that removes the vulnerable version makes the entry obsolete: delete it.
 #
 # History: CVE-2026-65905 and CVE-2026-68525 (Tomcat DIGEST/FORM authenticators, not used by EduCore) were
-# suppressed until tomcat.version 10.1.60 in pom.xml removed the vulnerable version. A new entry has the keys id, statement (why EduCore is not affected and what
-# removes the finding) and expired_at (at most one quarter ahead).
+# suppressed until tomcat.version 10.1.60 in pom.xml removed the vulnerable version. CVE-2026-47884 (XsltView
+# path handling) and CVE-2026-47890 (Server-Sent Events rendered with views) in spring-webmvc 6.2.x, neither
+# reachable in EduCore, were suppressed until the Spring Boot 4 upgrade brought Spring Framework 7.0.11.
+# A new entry has the keys id, statement (why EduCore is not affected and what removes the finding) and
+# expired_at (at most one quarter ahead).
 
-vulnerabilities:
-  - id: CVE-2026-47884
-    statement: >-
-      Spring Framework XsltView path handling (spring-webmvc 6.2.x, fixed only in 7.0.9). EduCore is a JSON
-      REST API and never configures XsltView or any other view resolver (no org.springframework.web.servlet.view
-      usage in src/), so the vulnerable code path is not reachable. Removed by the Spring Boot 4 /
-      Spring Framework 7 upgrade.
-    expired_at: 2027-02-28
-  - id: CVE-2026-47890
-    statement: >-
-      Spring Framework stream corruption when Server-Sent Events are rendered with views (spring-webmvc 6.2.x,
-      fixed only in 7.0.9). EduCore sends no Server-Sent Events (no SseEmitter, ResponseBodyEmitter,
-      ServerSentEvent or text/event-stream in src/) and renders no views, so the vulnerable code path is not
-      reachable. Removed by the Spring Boot 4 / Spring Framework 7 upgrade.
-    expired_at: 2027-02-28
+vulnerabilities: []
