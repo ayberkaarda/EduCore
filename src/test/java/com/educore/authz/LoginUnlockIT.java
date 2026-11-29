@@ -67,6 +67,6 @@ class LoginUnlockIT extends AuthzIntegrationSupport {
                 .getResponse().getStatus()).isEqualTo(401);
         MvcResult missing = perform(admin, post("/api/v1/admin/accounts/" + Long.MAX_VALUE + "/unlock-login"), null);
         assertThat(missing.getResponse().getStatus()).isEqualTo(404);
-        assertThat(body(missing).get("code").asText()).isEqualTo("account/not-found");
+        assertThat(body(missing).get("code").asString()).isEqualTo("account/not-found");
     }
 }

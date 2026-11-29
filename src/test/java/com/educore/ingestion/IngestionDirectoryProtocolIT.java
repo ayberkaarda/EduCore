@@ -2,27 +2,27 @@ package com.educore.ingestion;
 
 import com.educore.entity.JobLog;
 import com.educore.entity.JobLogStatus;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.integration.file.filters.FileSystemPersistentAcceptOnceFileListFilter;
 import org.springframework.integration.jdbc.metadata.JdbcMetadataStore;
+import tools.jackson.databind.JsonNode;
 
-import javax.sql.DataSource;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import java.sql.Timestamp;
 import java.nio.file.attribute.FileTime;
+import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import javax.sql.DataSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -101,8 +101,8 @@ class IngestionDirectoryProtocolIT extends IngestionIntegrationSupport {
         List<Path> failed = awaitFiles(directories.failed(), token, 2, TIMEOUT);
         Path report = failed.stream().filter(path -> path.toString().endsWith(".report.json")).findFirst().orElseThrow();
         JsonNode json = this.json.readTree(Files.readString(report, StandardCharsets.UTF_8));
-        assertThat(json.get("status").asText()).isEqualTo("FAILED");
-        assertThat(json.get("reason").asText()).isEqualTo("INVALID_HEADER");
+        assertThat(json.get("status").asString()).isEqualTo("FAILED");
+        assertThat(json.get("reason").asString()).isEqualTo("INVALID_HEADER");
         assertThat(filesContaining(directories.done(), token)).isEmpty();
     }
 

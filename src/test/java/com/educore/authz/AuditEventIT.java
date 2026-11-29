@@ -3,13 +3,13 @@ package com.educore.authz;
 import com.educore.entity.Account;
 import com.educore.entity.AccountStatus;
 import com.educore.entity.Course;
-import com.educore.ipaccess.IpAllocationRange;
 import com.educore.entity.JobLog;
 import com.educore.entity.Role;
-import com.fasterxml.jackson.databind.JsonNode;
+import com.educore.ipaccess.IpAllocationRange;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import tools.jackson.databind.JsonNode;
 
 import java.util.List;
 import java.util.Map;
@@ -263,7 +263,7 @@ class AuditEventIT extends AuthzIntegrationSupport {
                         return new Event(rs.getString("type"), (Long) rs.getObject("actor_account_id"),
                                 (Long) rs.getObject("target_account_id"), rs.getString("ip"),
                                 json.readTree(rs.getString("details")));
-                    } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+                    } catch (tools.jackson.core.JacksonException e) {
                         throw new IllegalStateException(e);
                     }
                 }, requestId);

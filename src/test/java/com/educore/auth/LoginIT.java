@@ -1,12 +1,12 @@
 package com.educore.auth;
 
 import com.educore.entity.Account;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
 
 import java.util.List;
 import java.util.Map;
@@ -30,17 +30,17 @@ class LoginIT extends AuthIntegrationSupport {
         assertThat(result.getResponse().getStatus()).isEqualTo(200);
         assertThat(result.getResponse().getHeader(HttpHeaders.CACHE_CONTROL)).contains("no-store");
         JsonNode body = body(result);
-        assertThat(body.fieldNames()).toIterable().containsExactlyInAnyOrder("accessToken", "expiresIn", "user");
+        assertThat(body.propertyNames()).containsExactlyInAnyOrder("accessToken", "expiresIn", "user");
         assertThat(accessToken(body)).isNotBlank();
         assertThat(body.get("expiresIn").asLong()).isEqualTo(900);
         JsonNode user = body.get("user");
-        assertThat(user.fieldNames()).toIterable()
+        assertThat(user.propertyNames())
                 .containsExactlyInAnyOrder("id", "firstName", "role", "mustChangePassword", "status");
         assertThat(user.get("id").asLong()).isEqualTo(account.getId());
-        assertThat(user.get("firstName").asText()).isEqualTo("Test");
-        assertThat(user.get("role").asText()).isEqualTo("USER");
+        assertThat(user.get("firstName").asString()).isEqualTo("Test");
+        assertThat(user.get("role").asString()).isEqualTo("USER");
         assertThat(user.get("mustChangePassword").asBoolean()).isFalse();
-        assertThat(user.get("status").asText()).isEqualTo("ACTIVE");
+        assertThat(user.get("status").asString()).isEqualTo("ACTIVE");
 
         mockMvc.perform(meRequest(accessToken(body)))
                 .andExpect(status().isOk())
@@ -89,7 +89,7 @@ class LoginIT extends AuthIntegrationSupport {
         assertThat(unknownUser.getResponse().getHeaderNames())
                 .containsExactlyInAnyOrderElementsOf(wrongPassword.getResponse().getHeaderNames());
         JsonNode problem = body(wrongPassword);
-        assertThat(problem.get("type").asText()).isEqualTo("/problems/auth/invalid-credentials");
+        assertThat(problem.get("type").asString()).isEqualTo("/problems/auth/invalid-credentials");
         assertThat(problem.get("status").asInt()).isEqualTo(401);
         assertThat(wrongPassword.getResponse().getHeaders(HttpHeaders.SET_COOKIE)).isEmpty();
     }
@@ -177,7 +177,7 @@ class LoginIT extends AuthIntegrationSupport {
 
         assertThat(throttled.getResponse().getStatus()).isEqualTo(429);
         assertThat(Long.parseLong(throttled.getResponse().getHeader(HttpHeaders.RETRY_AFTER))).isBetween(1L, 60L);
-        assertThat(body(throttled).get("type").asText()).isEqualTo("/problems/auth/too-many-attempts");
+        assertThat(body(throttled).get("type").asString()).isEqualTo("/problems/auth/too-many-attempts");
         assertThat(login(account.getUsername(), PASSWORD, newIp()).getResponse().getStatus()).isEqualTo(200);
     }
 

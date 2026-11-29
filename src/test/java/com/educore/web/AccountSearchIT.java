@@ -3,8 +3,8 @@ package com.educore.web;
 import com.educore.authz.AuthzIntegrationSupport;
 import com.educore.entity.Account;
 import com.educore.entity.Role;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -81,7 +81,7 @@ class AccountSearchIT extends AuthzIntegrationSupport {
         assertThat(result.getResponse().getStatus()).as(result.getResponse().getContentAsString()).isEqualTo(200);
         JsonNode page = body(result);
         List<String> values = new ArrayList<>();
-        page.get("content").forEach(item -> values.add(item.get(name).asText()));
+        page.get("content").forEach(item -> values.add(item.get(name).asString()));
         return values;
     }
 }

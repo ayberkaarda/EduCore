@@ -4,14 +4,14 @@ import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.spi.LoggingEvent;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.json.JsonWriter;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -229,12 +229,12 @@ class PiiMaskingTest {
 
             JsonNode json = mapper.readTree(writer.writeToString(event));
 
-            assertThat(json.get("message").asText())
+            assertThat(json.get("message").asString())
                     .isEqualTo("login from 192.168.1.*** by a***@example.com with [REDACTED-JWT]");
-            assertThat(json.get("error").get("stack_trace").asText())
+            assertThat(json.get("error").get("stack_trace").asString())
                     .isEqualTo("java.lang.IllegalStateException: studentNumber=******45 token=[REDACTED]");
-            assertThat(json.get("requestId").asText()).isEqualTo("Req-2026_Abcdefgh-ijkl");
-            assertThat(json.get("userId").asText()).isEqualTo("1234567");
+            assertThat(json.get("requestId").asString()).isEqualTo("Req-2026_Abcdefgh-ijkl");
+            assertThat(json.get("userId").asString()).isEqualTo("1234567");
             assertThat(json.get("count").asInt()).isEqualTo(20230145);
         }
 

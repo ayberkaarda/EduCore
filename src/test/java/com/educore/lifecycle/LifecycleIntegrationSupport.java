@@ -2,7 +2,6 @@ package com.educore.lifecycle;
 
 import com.educore.authz.AuthzIntegrationSupport;
 import com.educore.entity.Account;
-import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +11,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
 
 import java.time.Clock;
 import java.util.List;
@@ -78,7 +78,7 @@ abstract class LifecycleIntegrationSupport extends AuthzIntegrationSupport {
 
     protected String accessToken(MvcResult login) throws Exception {
         JsonNode body = body(login);
-        return body.get("accessToken").asText();
+        return body.get("accessToken").asString();
     }
 
     protected String status(Account account) {

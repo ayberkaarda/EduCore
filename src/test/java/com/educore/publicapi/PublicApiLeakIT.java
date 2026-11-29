@@ -1,5 +1,6 @@
 package com.educore.publicapi;
 
+import com.educore.common.web.PageResponse;
 import com.educore.entity.Account;
 import com.educore.entity.AccountStatus;
 import com.educore.entity.Course;
@@ -7,9 +8,6 @@ import com.educore.entity.Enrollment;
 import com.educore.entity.Role;
 import com.educore.repository.AccountRepository;
 import com.educore.repository.EnrollmentRepository;
-import com.educore.common.web.PageResponse;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -21,6 +19,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.RecordComponent;
@@ -276,7 +276,7 @@ class PublicApiLeakIT extends PublicApiTestSupport {
     private static void assertExactSchema(String uri, JsonNode node) {
         if (uri.endsWith("/site-facts")) {
             assertThat(fieldNames(node)).as(uri).containsExactlyElementsOf(SITE_FACTS_FIELDS);
-            node.get("languages").forEach(language -> assertThat(language.isTextual()).as(uri).isTrue());
+            node.get("languages").forEach(language -> assertThat(language.isString()).as(uri).isTrue());
         } else if (uri.endsWith("/api/v1/public/courses")) {
             assertThat(fieldNames(node)).as(uri).containsExactlyElementsOf(PAGE_FIELDS);
             node.get("content").forEach(course -> assertCourse(uri, course));
@@ -288,7 +288,7 @@ class PublicApiLeakIT extends PublicApiTestSupport {
     /** Exactly the course schema, and only text values: no number (no id) and no nested data. */
     private static void assertCourse(String uri, JsonNode course) {
         assertThat(fieldNames(course)).as(uri).containsExactlyElementsOf(COURSE_FIELDS);
-        course.forEach(value -> assertThat(value.isTextual() || value.isNull())
+        course.forEach(value -> assertThat(value.isString() || value.isNull())
                 .as("%s: only text values in a course", uri).isTrue());
     }
 
@@ -303,7 +303,7 @@ class PublicApiLeakIT extends PublicApiTestSupport {
 
     private static List<String> fieldNames(JsonNode node) {
         List<String> names = new ArrayList<>();
-        node.fieldNames().forEachRemaining(names::add);
+        names.addAll(node.propertyNames());
         return names;
     }
 
@@ -323,9 +323,9 @@ class PublicApiLeakIT extends PublicApiTestSupport {
         JsonNode courses = node.has("content") ? node.get("content") : null;
         if (courses != null) {
             courses.forEach(course -> course.forEach(value ->
-                    assertThat(value.isContainerNode()).as("%s: nested data in a course", uri).isFalse()));
+                    assertThat(value.isContainer()).as("%s: nested data in a course", uri).isFalse()));
         } else if (node.has("slug")) {
-            node.forEach(value -> assertThat(value.isContainerNode()).as("%s: nested data in a course", uri).isFalse());
+            node.forEach(value -> assertThat(value.isContainer()).as("%s: nested data in a course", uri).isFalse());
         }
     }
 }

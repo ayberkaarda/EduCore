@@ -1,10 +1,10 @@
 package com.educore.auth;
 
 import com.educore.entity.Account;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
 
 import java.util.Map;
 
@@ -67,7 +67,7 @@ class RefreshRotationIT extends AuthIntegrationSupport {
         for (String cookie : new String[]{null, "A".repeat(43), "not a token", "x".repeat(5000)}) {
             MvcResult result = mockMvc.perform(refreshRequest(cookie, ip)).andReturn();
             assertThat(result.getResponse().getStatus()).isEqualTo(401);
-            assertThat(body(result).get("type").asText()).isEqualTo("/problems/auth/invalid-refresh-token");
+            assertThat(body(result).get("type").asString()).isEqualTo("/problems/auth/invalid-refresh-token");
             assertThat(refreshSetCookie(result)).startsWith(RefreshCookies.NAME + "=;").contains("Max-Age=0");
         }
     }

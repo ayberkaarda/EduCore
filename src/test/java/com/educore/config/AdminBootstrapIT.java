@@ -10,17 +10,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.context.TestPropertySource;
-import org.springframework.transaction.annotation.Transactional;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.Map;
 
@@ -106,14 +106,14 @@ class AdminBootstrapIT extends AbstractIntegrationTest {
                         BOOTSTRAP_PASSWORD)))).andReturn();
         assertThat(login.getResponse().getStatus()).isEqualTo(200);
         JsonNode session = json.readTree(login.getResponse().getContentAsString());
-        assertThat(session.get("user").get("role").asText()).isEqualTo("ADMIN");
+        assertThat(session.get("user").get("role").asString()).isEqualTo("ADMIN");
         assertThat(session.get("user").get("mustChangePassword").asBoolean()).isTrue();
-        String token = session.get("accessToken").asText();
+        String token = session.get("accessToken").asString();
 
         MvcResult denied = mockMvc.perform(get("/api/v1/admin/accounts").with(peer())
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)).andReturn();
         assertThat(denied.getResponse().getStatus()).isEqualTo(403);
-        assertThat(json.readTree(denied.getResponse().getContentAsString()).get("code").asText())
+        assertThat(json.readTree(denied.getResponse().getContentAsString()).get("code").asString())
                 .isEqualTo("account/password-change-required");
         assertThat(mockMvc.perform(get("/api/v1/auth/me").with(peer())
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)).andReturn().getResponse().getStatus())
@@ -125,7 +125,7 @@ class AdminBootstrapIT extends AbstractIntegrationTest {
                 .content(json.writeValueAsString(Map.of("currentPassword", BOOTSTRAP_PASSWORD,
                         "newPassword", "bootstrap-own-choice-2026")))).andReturn();
         assertThat(changed.getResponse().getStatus()).isEqualTo(200);
-        String full = json.readTree(changed.getResponse().getContentAsString()).get("accessToken").asText();
+        String full = json.readTree(changed.getResponse().getContentAsString()).get("accessToken").asString();
         assertThat(mockMvc.perform(get("/api/v1/admin/accounts").with(peer())
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + full)).andReturn().getResponse().getStatus())
                 .isEqualTo(200);

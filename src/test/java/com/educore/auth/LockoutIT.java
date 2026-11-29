@@ -44,7 +44,7 @@ class LockoutIT extends AuthIntegrationSupport {
 
         assertThat(locked.getResponse().getStatus()).isEqualTo(423);
         assertThat(Long.parseLong(locked.getResponse().getHeader(HttpHeaders.RETRY_AFTER))).isBetween(840L, 900L);
-        assertThat(body(locked).get("type").asText()).isEqualTo("/problems/auth/account-locked");
+        assertThat(body(locked).get("type").asString()).isEqualTo("/problems/auth/account-locked");
         assertThat(locked.getResponse().getHeaders(HttpHeaders.SET_COOKIE)).isEmpty();
         assertThat(countEvents("AUTH_LOCKED", account.getId())).isEqualTo(1);
         // Attempts rejected by the lock or the throttle are not recorded, so they cannot extend either.
@@ -82,7 +82,7 @@ class LockoutIT extends AuthIntegrationSupport {
         String travelling = newIp();
         MvcResult slowed = login(account.getUsername(), PASSWORD, travelling);
         assertThat(slowed.getResponse().getStatus()).as("new network during an attack: slowed").isEqualTo(429);
-        assertThat(body(slowed).get("code").asText()).isEqualTo("auth/too-many-attempts");
+        assertThat(body(slowed).get("code").asString()).isEqualTo("auth/too-many-attempts");
         assertThat(Long.parseLong(slowed.getResponse().getHeader(HttpHeaders.RETRY_AFTER))).isBetween(1L, 30L);
 
         assertThat(login(account.getUsername(), PASSWORD, home).getResponse().getStatus())

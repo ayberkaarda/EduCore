@@ -4,13 +4,13 @@ import com.educore.auth.UsernameHasher;
 import com.educore.entity.Account;
 import com.educore.entity.Course;
 import com.educore.entity.Role;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -67,14 +67,14 @@ class AccountLifecycleIT extends LifecycleIntegrationSupport {
 
         MvcResult wrong = requestDeletion(user, "not-the-current-password");
         assertThat(wrong.getResponse().getStatus()).isEqualTo(400);
-        assertThat(body(wrong).get("code").asText()).isEqualTo("auth/invalid-current-password");
+        assertThat(body(wrong).get("code").asString()).isEqualTo("auth/invalid-current-password");
         assertThat(status(user)).isEqualTo("ACTIVE");
         assertThat(count("SELECT count(*) FROM login_attempt WHERE username_hash = ? AND NOT success", usernameHash))
                 .isEqualTo(failuresBefore + 1);
 
         MvcResult missing = perform(user, delete("/api/v1/me"), Map.of());
         assertThat(missing.getResponse().getStatus()).isEqualTo(400);
-        assertThat(body(missing).get("code").asText()).isEqualTo("request/invalid");
+        assertThat(body(missing).get("code").asString()).isEqualTo("request/invalid");
         MvcResult noBody = perform(user, delete("/api/v1/me"), null);
         assertThat(noBody.getResponse().getStatus()).isEqualTo(400);
         assertThat(status(user)).isEqualTo("ACTIVE");
@@ -86,8 +86,8 @@ class AccountLifecycleIT extends LifecycleIntegrationSupport {
         assertThat(accepted.getResponse().getHeaders(HttpHeaders.SET_COOKIE))
                 .anyMatch(cookie -> cookie.startsWith("educore_rt=;") && cookie.contains("Max-Age=0"));
         JsonNode scheduled = body(accepted);
-        assertThat(scheduled.get("status").asText()).isEqualTo("PENDING_DELETION");
-        Instant deleteAfter = Instant.parse(scheduled.get("deleteAfter").asText());
+        assertThat(scheduled.get("status").asString()).isEqualTo("PENDING_DELETION");
+        Instant deleteAfter = Instant.parse(scheduled.get("deleteAfter").asString());
         assertThat(deleteAfter).isBetween(before.plus(Duration.ofDays(30)),
                 clock.instant().plus(Duration.ofDays(30)));
         assertThat(status(user)).isEqualTo("PENDING_DELETION");
@@ -112,7 +112,7 @@ class AccountLifecycleIT extends LifecycleIntegrationSupport {
         for (String cookie : List.of(first, second)) {
             MvcResult refused = refresh(cookie);
             assertThat(refused.getResponse().getStatus()).isEqualTo(401);
-            assertThat(body(refused).get("code").asText()).isEqualTo("auth/invalid-refresh-token");
+            assertThat(body(refused).get("code").asString()).isEqualTo("auth/invalid-refresh-token");
         }
     }
 
@@ -127,8 +127,8 @@ class AccountLifecycleIT extends LifecycleIntegrationSupport {
 
         MvcResult profile = perform(user, get("/api/v1/me"), null);
         assertThat(profile.getResponse().getStatus()).isEqualTo(200);
-        assertThat(body(profile).get("status").asText()).isEqualTo("PENDING_DELETION");
-        assertThat(body(profile).get("deleteAfter").isTextual()).isTrue();
+        assertThat(body(profile).get("status").asString()).isEqualTo("PENDING_DELETION");
+        assertThat(body(profile).get("deleteAfter").isString()).isTrue();
 
         List<MvcResult> denied = List.of(
                 perform(user, get("/api/v1/me/enrollments"), null),
@@ -144,14 +144,14 @@ class AccountLifecycleIT extends LifecycleIntegrationSupport {
                 perform(user, get("/api/v1/unknown-path"), null));
         for (MvcResult result : denied) {
             assertThat(result.getResponse().getStatus()).as(result.getRequest().getRequestURI()).isEqualTo(403);
-            assertThat(body(result).get("code").asText()).isEqualTo("account/pending-deletion");
+            assertThat(body(result).get("code").asString()).isEqualTo("account/pending-deletion");
         }
         assertThat(enrollmentRepository.existsByAccountIdAndCourseId(user.getId(), course.getId())).isTrue();
 
         // Signing in again is possible during the grace period; the session has the same restricted scope.
         MvcResult login = login(user, PASSWORD);
         assertThat(login.getResponse().getStatus()).isEqualTo(200);
-        assertThat(body(login).get("user").get("status").asText()).isEqualTo("PENDING_DELETION");
+        assertThat(body(login).get("user").get("status").asString()).isEqualTo("PENDING_DELETION");
         String cookie = refreshCookie(login);
         MvcResult refreshed = refresh(cookie);
         assertThat(refreshed.getResponse().getStatus()).isEqualTo(200);
@@ -174,7 +174,7 @@ class AccountLifecycleIT extends LifecycleIntegrationSupport {
 
         MvcResult listing = perform(admin, get("/api/v1/admin/accounts"), null);
         assertThat(listing.getResponse().getStatus()).isEqualTo(403);
-        assertThat(body(listing).get("code").asText()).isEqualTo("account/pending-deletion");
+        assertThat(body(listing).get("code").asString()).isEqualTo("account/pending-deletion");
         assertThat(perform(admin, get("/api/v1/me"), null).getResponse().getStatus()).isEqualTo(200);
     }
 
@@ -188,8 +188,8 @@ class AccountLifecycleIT extends LifecycleIntegrationSupport {
 
         assertThat(restored.getResponse().getStatus()).isEqualTo(200);
         assertThat(restored.getResponse().getHeader(HttpHeaders.CACHE_CONTROL)).contains("no-store");
-        assertThat(body(restored).get("user").get("status").asText()).isEqualTo("ACTIVE");
-        assertThat(body(restored).get("accessToken").asText()).isNotBlank();
+        assertThat(body(restored).get("user").get("status").asString()).isEqualTo("ACTIVE");
+        assertThat(body(restored).get("accessToken").asString()).isNotBlank();
         assertThat(refreshCookie(restored)).isNotBlank();
         assertThat(status(user)).isEqualTo("ACTIVE");
         assertThat(count("SELECT count(*) FROM account WHERE id = ? AND deleted_at IS NULL AND delete_after IS NULL",
@@ -218,7 +218,7 @@ class AccountLifecycleIT extends LifecycleIntegrationSupport {
         assertThat(restore(user, PASSWORD).getResponse().getStatus()).isEqualTo(401);
         MvcResult login = login(user, PASSWORD);
         assertThat(login.getResponse().getStatus()).isEqualTo(401);
-        assertThat(body(login).get("code").asText()).isEqualTo("auth/invalid-credentials");
+        assertThat(body(login).get("code").asString()).isEqualTo("auth/invalid-credentials");
     }
 
     // ---- purge ------------------------------------------------------------------------------------------
@@ -283,7 +283,7 @@ class AccountLifecycleIT extends LifecycleIntegrationSupport {
         assertThat(payloads).hasSize(1);
         JsonNode data = json.readTree(payloads.get(0)).get("data");
         assertThat(data.get("accountId").asLong()).isEqualTo(user.getId());
-        assertThat(data.get("mode").asText()).isEqualTo("HARD");
+        assertThat(data.get("mode").asString()).isEqualTo("HARD");
         assertThat(payloads.get(0)).doesNotContain(user.getUsername()).doesNotContain(user.getStudentNumber());
 
         // Idempotent: a second run finds nothing of this account.
@@ -343,7 +343,7 @@ class AccountLifecycleIT extends LifecycleIntegrationSupport {
             MvcResult refused = requestDeletion(admin, PASSWORD);
 
             assertThat(refused.getResponse().getStatus()).isEqualTo(409);
-            assertThat(body(refused).get("code").asText()).isEqualTo("account/last-admin");
+            assertThat(body(refused).get("code").asString()).isEqualTo("account/last-admin");
             assertThat(status(admin)).isEqualTo("ACTIVE");
         } finally {
             others.forEach(id -> jdbc.update("UPDATE account SET status = 'ACTIVE' WHERE id = ?", id));
@@ -364,19 +364,19 @@ class AccountLifecycleIT extends LifecycleIntegrationSupport {
 
         MvcResult unconfirmed = perform(admin, post("/api/v1/admin/accounts/" + user.getId() + "/purge"), Map.of());
         assertThat(unconfirmed.getResponse().getStatus()).isEqualTo(400);
-        assertThat(body(unconfirmed).get("code").asText()).isEqualTo("request/invalid");
+        assertThat(body(unconfirmed).get("code").asString()).isEqualTo("request/invalid");
         MvcResult noBody = perform(admin, post("/api/v1/admin/accounts/" + user.getId() + "/purge"), null);
         assertThat(noBody.getResponse().getStatus()).isEqualTo(400);
         MvcResult wrong = perform(admin, post("/api/v1/admin/accounts/" + user.getId() + "/purge"),
                 Map.of("confirm", user.getUsername() + "x"));
         assertThat(wrong.getResponse().getStatus()).isEqualTo(400);
-        assertThat(body(wrong).get("code").asText()).isEqualTo("account/confirmation-mismatch");
+        assertThat(body(wrong).get("code").asString()).isEqualTo("account/confirmation-mismatch");
         assertThat(status(user)).isEqualTo("ACTIVE");
 
         MvcResult self = perform(admin, post("/api/v1/admin/accounts/" + admin.getId() + "/purge"),
                 Map.of("confirm", admin.getUsername()));
         assertThat(self.getResponse().getStatus()).isEqualTo(409);
-        assertThat(body(self).get("code").asText()).isEqualTo("account/self-delete");
+        assertThat(body(self).get("code").asString()).isEqualTo("account/self-delete");
 
         // The old query-parameter form no longer purges (and no longer exists): 400, account untouched.
         for (String mode : List.of("hard", "purge")) {
@@ -426,14 +426,14 @@ class AccountLifecycleIT extends LifecycleIntegrationSupport {
         JsonNode deletedList = body(perform(admin, get("/api/v1/admin/accounts").param("deleted", "true")
                 .param("size", "100").param("search", "Fixture"), null)).get("content");
         Map<Long, String> listed = new java.util.HashMap<>();
-        deletedList.forEach(item -> listed.put(item.get("id").asLong(), item.get("status").asText()));
+        deletedList.forEach(item -> listed.put(item.get("id").asLong(), item.get("status").asString()));
         assertThat(listed).containsEntry(deactivated.getId(), "DEACTIVATED")
                 .containsEntry(pending.getId(), "PENDING_DELETION").doesNotContainKey(admin.getId());
 
         for (Account account : List.of(deactivated, pending)) {
             MvcResult restored = perform(admin, post("/api/v1/admin/accounts/" + account.getId() + "/restore"), null);
             assertThat(restored.getResponse().getStatus()).isEqualTo(200);
-            assertThat(body(restored).get("status").asText()).isEqualTo("ACTIVE");
+            assertThat(body(restored).get("status").asString()).isEqualTo("ACTIVE");
             assertThat(body(restored).get("deleteAfter").isNull()).isTrue();
             assertThat(status(account)).isEqualTo("ACTIVE");
         }
@@ -446,7 +446,7 @@ class AccountLifecycleIT extends LifecycleIntegrationSupport {
         // Restored, but nothing from before the soft delete comes back: refresh cookie and access token stay dead.
         MvcResult revived = refresh(oldCookie);
         assertThat(revived.getResponse().getStatus()).isEqualTo(401);
-        assertThat(body(revived).get("code").asText()).isEqualTo("auth/invalid-refresh-token");
+        assertThat(body(revived).get("code").asString()).isEqualTo("auth/invalid-refresh-token");
         assertThat(mockMvc.perform(get("/api/v1/me").with(from(newIp()))
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + oldToken)).andReturn().getResponse().getStatus())
                 .isEqualTo(401);
@@ -486,11 +486,11 @@ class AccountLifecycleIT extends LifecycleIntegrationSupport {
 
         MvcResult missing = perform(user, post("/api/v1/me/restore"), Map.of());
         assertThat(missing.getResponse().getStatus()).isEqualTo(400);
-        assertThat(body(missing).get("code").asText()).isEqualTo("request/invalid");
+        assertThat(body(missing).get("code").asString()).isEqualTo("request/invalid");
         assertThat(perform(user, post("/api/v1/me/restore"), null).getResponse().getStatus()).isEqualTo(400);
         MvcResult wrong = restore(user, "not-the-current-password");
         assertThat(wrong.getResponse().getStatus()).isEqualTo(400);
-        assertThat(body(wrong).get("code").asText()).isEqualTo("auth/invalid-current-password");
+        assertThat(body(wrong).get("code").asString()).isEqualTo("auth/invalid-current-password");
         assertThat(count("SELECT count(*) FROM login_attempt WHERE username_hash = ? AND NOT success", usernameHash))
                 .isEqualTo(failuresBefore + 1);
         assertThat(count("SELECT count(*) FROM security_event WHERE type = 'AUTH_LOGIN_FAILURE' "

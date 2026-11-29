@@ -3,13 +3,13 @@ package com.educore.authz;
 import com.educore.entity.Account;
 import com.educore.entity.Role;
 import com.educore.service.AccountCredentialService;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import tools.jackson.databind.JsonNode;
 
 import java.util.List;
 import java.util.Map;
@@ -65,7 +65,7 @@ class PasswordChangeRequiredScopeIT extends AuthzIntegrationSupport {
                 call(token, get("/api/v1/unknown-path"), null));
         for (MvcResult result : denied) {
             assertThat(result.getResponse().getStatus()).as(result.getRequest().getRequestURI()).isEqualTo(403);
-            assertThat(body(result).get("code").asText()).as(result.getRequest().getRequestURI()).isEqualTo(CODE);
+            assertThat(body(result).get("code").asString()).as(result.getRequest().getRequestURI()).isEqualTo(CODE);
         }
         MvcResult me = call(token, get("/api/v1/auth/me"), null);
         assertThat(me.getResponse().getStatus()).isEqualTo(200);
@@ -83,13 +83,13 @@ class PasswordChangeRequiredScopeIT extends AuthzIntegrationSupport {
                 Map.of("firstName", "Scope", "lastName", "Student", "studentNumber", studentNumber));
         assertThat(created.getResponse().getStatus()).isEqualTo(201);
         JsonNode student = body(created);
-        String username = student.get("username").asText();
-        String temporaryPassword = student.get("temporaryPassword").asText();
+        String username = student.get("username").asString();
+        String temporaryPassword = student.get("temporaryPassword").asString();
 
         MvcResult session = login(username, temporaryPassword);
         assertThat(session.getResponse().getStatus()).isEqualTo(200);
         assertThat(body(session).get("user").get("mustChangePassword").asBoolean()).isTrue();
-        String token = body(session).get("accessToken").asText();
+        String token = body(session).get("accessToken").asString();
         Account account = accountRepository.findByUsername(username).orElseThrow();
         assertRestricted(token, account);
 
@@ -97,7 +97,7 @@ class PasswordChangeRequiredScopeIT extends AuthzIntegrationSupport {
                 Map.of("currentPassword", temporaryPassword, "newPassword", OWN_PASSWORD));
         assertThat(changed.getResponse().getStatus()).isEqualTo(200);
         assertThat(body(changed).get("user").get("mustChangePassword").asBoolean()).isFalse();
-        String full = body(changed).get("accessToken").asText();
+        String full = body(changed).get("accessToken").asString();
         assertThat(call(full, get("/api/v1/me"), null).getResponse().getStatus()).isEqualTo(200);
         assertThat(call(full, get("/api/v1/me/enrollments"), null).getResponse().getStatus()).isEqualTo(200);
         assertThat(call(token, get("/api/v1/me"), null).getResponse().getStatus())
@@ -115,7 +115,7 @@ class PasswordChangeRequiredScopeIT extends AuthzIntegrationSupport {
 
         MvcResult session = login(account.getUsername(), temporaryPassword);
         assertThat(session.getResponse().getStatus()).isEqualTo(200);
-        assertRestricted(body(session).get("accessToken").asText(), account);
+        assertRestricted(body(session).get("accessToken").asString(), account);
         // The refresh path keeps the scope: a refreshed token is restricted as well.
         String cookie = session.getResponse().getHeaders(HttpHeaders.SET_COOKIE).stream()
                 .filter(value -> value.startsWith("educore_rt=")).findFirst().orElseThrow();
@@ -124,7 +124,7 @@ class PasswordChangeRequiredScopeIT extends AuthzIntegrationSupport {
                 .cookie(new jakarta.servlet.http.Cookie("educore_rt",
                         cookie.substring("educore_rt=".length(), cookie.indexOf(';'))))).andReturn();
         assertThat(refreshed.getResponse().getStatus()).isEqualTo(200);
-        assertRestricted(body(refreshed).get("accessToken").asText(), account);
+        assertRestricted(body(refreshed).get("accessToken").asString(), account);
     }
 
     /** An ADMIN with the flag (the bootstrap ADMIN until its first change) has no role at all in this scope. */
@@ -140,7 +140,7 @@ class PasswordChangeRequiredScopeIT extends AuthzIntegrationSupport {
                 delete("/api/v1/admin/accounts/" + UUID.randomUUID().getMostSignificantBits()))) {
             MvcResult result = call(token, request, null);
             assertThat(result.getResponse().getStatus()).isEqualTo(403);
-            assertThat(body(result).get("code").asText()).isEqualTo(CODE);
+            assertThat(body(result).get("code").asString()).isEqualTo(CODE);
         }
         MvcResult logout = mockMvc.perform(post("/api/v1/auth/logout").with(from(newIp()))
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)

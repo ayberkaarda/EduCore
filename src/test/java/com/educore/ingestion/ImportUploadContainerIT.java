@@ -2,13 +2,13 @@ package com.educore.ingestion;
 
 import com.educore.entity.Account;
 import com.educore.entity.Role;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import tools.jackson.databind.JsonNode;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -83,10 +83,10 @@ class ImportUploadContainerIT extends IngestionIntegrationSupport {
         HttpResponse<String> tooLarge = upload(admin, "large-" + token + ".csv", large);
 
         assertThat(accepted.statusCode()).as(accepted.body()).isEqualTo(202);
-        assertThat(json.readTree(accepted.body()).get("kind").asText()).isEqualTo("COURSES");
+        assertThat(json.readTree(accepted.body()).get("kind").asString()).isEqualTo("COURSES");
         assertThat(tooLarge.statusCode()).as(tooLarge.body()).isEqualTo(413);
         JsonNode problem = json.readTree(tooLarge.body());
-        assertThat(problem.get("code").asText()).isEqualTo("request/payload-too-large");
+        assertThat(problem.get("code").asString()).isEqualTo("request/payload-too-large");
         assertThat(filesContaining(directories.inbox(), "large-" + token)).isEmpty();
         try (Stream<Path> left = Files.walk(MULTIPART_TEMP)) {
             assertThat(left.filter(Files::isRegularFile).toList()).isEmpty();

@@ -3,7 +3,7 @@ package com.educore.support;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.test.context.ActiveProfiles;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * Base class for integration tests: full Spring context under the {@code test} profile against a real
@@ -18,7 +18,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 public abstract class AbstractIntegrationTest {
 
     @ServiceConnection
-    protected static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:15")
+    protected static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:15")
             .withDatabaseName("educore_test")
             .withUsername("educore_test")
             // Every cached Spring context keeps its own connection pool (10) open against this one container;

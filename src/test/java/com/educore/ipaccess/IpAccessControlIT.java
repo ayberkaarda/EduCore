@@ -3,7 +3,6 @@ package com.educore.ipaccess;
 import com.educore.authz.AuthzIntegrationSupport;
 import com.educore.entity.Account;
 import com.educore.entity.Role;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +10,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import tools.jackson.databind.JsonNode;
 
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -75,7 +75,7 @@ class IpAccessControlIT extends AuthzIntegrationSupport {
         assertThat(result.getResponse().getStatus()).isEqualTo(403);
         assertThat(result.getResponse().getContentType()).startsWith("application/problem+json");
         JsonNode problem = body(result);
-        assertThat(problem.get("code").asText()).isEqualTo("ipaccess/denied");
+        assertThat(problem.get("code").asString()).isEqualTo("ipaccess/denied");
         // No rule details: neither the matched value, the reason nor an expiry.
         String text = result.getResponse().getContentAsString();
         assertThat(text).doesNotContain("198.18").doesNotContain("secret reason").doesNotContain("expires");
@@ -194,7 +194,7 @@ class IpAccessControlIT extends AuthzIntegrationSupport {
 
         MvcResult malformed = request(PROXY, "not-an-address");
         assertThat(malformed.getResponse().getStatus()).isEqualTo(400);
-        assertThat(body(malformed).get("code").asText()).isEqualTo("ipaccess/invalid-client-address");
+        assertThat(body(malformed).get("code").asString()).isEqualTo("ipaccess/invalid-client-address");
         // Client-supplied junk left of the proxy-appended address is ignored.
         assertThat(request(PROXY, "not-an-address, 203.0.113.77").getResponse().getStatus()).isEqualTo(200);
     }
@@ -225,10 +225,10 @@ class IpAccessControlIT extends AuthzIntegrationSupport {
                 map("kind", "STATIC", "value", target, "reason", "abuse report"));
         assertThat(created.getResponse().getStatus()).isEqualTo(201);
         JsonNode rule = body(created);
-        assertThat(rule.get("kind").asText()).isEqualTo("STATIC");
-        assertThat(rule.get("value").asText()).isEqualTo(target);
-        assertThat(rule.get("startIp").asText()).isEqualTo(target);
-        assertThat(rule.get("source").asText()).isEqualTo("MANUAL");
+        assertThat(rule.get("kind").asString()).isEqualTo("STATIC");
+        assertThat(rule.get("value").asString()).isEqualTo(target);
+        assertThat(rule.get("startIp").asString()).isEqualTo(target);
+        assertThat(rule.get("source").asString()).isEqualTo("MANUAL");
         assertThat(rule.get("createdBy").asLong()).isEqualTo(admin.getId());
         assertDenied(request(target, null));
 
@@ -237,7 +237,7 @@ class IpAccessControlIT extends AuthzIntegrationSupport {
                 map("kind", "CIDR", "value", "198.18.10.0/30"));
         cleanUpDenyRuleValue("198.18.10.0/30");
         assertThat(moved.getResponse().getStatus()).isEqualTo(200);
-        assertThat(body(moved).get("endIp").asText()).isEqualTo("198.18.10.3");
+        assertThat(body(moved).get("endIp").asString()).isEqualTo("198.18.10.3");
         assertThat(status(target)).isEqualTo(200);
         assertDenied(request("198.18.10.3", null));
 
@@ -260,20 +260,20 @@ class IpAccessControlIT extends AuthzIntegrationSupport {
         MvcResult self = mockMvc.perform(as(admin, post("/api/v1/admin/ip-rules"),
                 map("kind", "STATIC", "value", own)).with(from(own))).andReturn();
         assertThat(self.getResponse().getStatus()).isEqualTo(409);
-        assertThat(body(self).get("code").asText()).isEqualTo("ip-rule/self-deny");
+        assertThat(body(self).get("code").asString()).isEqualTo("ip-rule/self-deny");
 
         MvcResult selfRange = mockMvc.perform(as(admin, post("/api/v1/admin/ip-rules"),
                 map("kind", "CIDR", "value", "198.18.11.0/24")).with(from(own))).andReturn();
-        assertThat(body(selfRange).get("code").asText()).isEqualTo("ip-rule/self-deny");
+        assertThat(body(selfRange).get("code").asString()).isEqualTo("ip-rule/self-deny");
 
         // Behind a trusted proxy the caller's address is the forwarded one.
         MvcResult forwarded = mockMvc.perform(as(admin, post("/api/v1/admin/ip-rules"),
                 map("kind", "STATIC", "value", own)).with(from(PROXY)).header("X-Forwarded-For", own)).andReturn();
-        assertThat(body(forwarded).get("code").asText()).isEqualTo("ip-rule/self-deny");
+        assertThat(body(forwarded).get("code").asString()).isEqualTo("ip-rule/self-deny");
 
         MvcResult proxy = perform(admin, post("/api/v1/admin/ip-rules"), map("kind", "CIDR", "value", "10.253.0.0/24"));
         assertThat(proxy.getResponse().getStatus()).isEqualTo(409);
-        assertThat(body(proxy).get("code").asText()).isEqualTo("ip-rule/trusted-proxy");
+        assertThat(body(proxy).get("code").asString()).isEqualTo("ip-rule/trusted-proxy");
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM ip_deny_rule WHERE value IN ('198.18.11.11', "
                 + "'198.18.11.0/24', '10.253.0.0/24')", Long.class)).isZero();
@@ -285,21 +285,21 @@ class IpAccessControlIT extends AuthzIntegrationSupport {
 
         MvcResult ipv6 = perform(admin, post("/api/v1/admin/ip-rules"), map("kind", "STATIC", "value", "2001:db8::1"));
         assertThat(ipv6.getResponse().getStatus()).isEqualTo(400);
-        assertThat(body(ipv6).get("code").asText()).isEqualTo("ip-rule/ipv6-unsupported");
+        assertThat(body(ipv6).get("code").asString()).isEqualTo("ip-rule/ipv6-unsupported");
 
         for (String value : List.of("198.18.12.5/24", "198.18.12.9-198.18.12.1", "198.18.12.256", "01.2.3.4")) {
             MvcResult invalid = perform(admin, post("/api/v1/admin/ip-rules"),
                     map("kind", value.contains("/") ? "CIDR" : value.contains("-") ? "RANGE" : "STATIC", "value", value));
             assertThat(invalid.getResponse().getStatus()).as(value).isEqualTo(400);
-            assertThat(body(invalid).get("code").asText()).as(value).isEqualTo("ip-rule/invalid");
+            assertThat(body(invalid).get("code").asString()).as(value).isEqualTo("ip-rule/invalid");
         }
 
         MvcResult junk = perform(admin, post("/api/v1/admin/ip-rules"), map("kind", "STATIC", "value", "1.2.3.4 OR 1=1"));
-        assertThat(body(junk).get("code").asText()).isEqualTo("request/invalid");
+        assertThat(body(junk).get("code").asString()).isEqualTo("request/invalid");
 
         MvcResult past = perform(admin, post("/api/v1/admin/ip-rules"),
                 map("kind", "STATIC", "value", "198.18.12.7", "expiresAt", "2020-01-01T00:00:00Z"));
         assertThat(past.getResponse().getStatus()).isEqualTo(400);
-        assertThat(body(past).get("code").asText()).isEqualTo("request/invalid");
+        assertThat(body(past).get("code").asString()).isEqualTo("request/invalid");
     }
 }

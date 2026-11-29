@@ -110,7 +110,7 @@ class ProblemDetailsAdviceTest {
 
         ResponseEntity<ProblemDetail> response = advice.handleUnexpected(wrapped, request, new MockHttpServletResponse());
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONTENT_TOO_LARGE);
         assertThat(response.getBody().getProperties()).containsEntry("code", "request/payload-too-large");
     }
 

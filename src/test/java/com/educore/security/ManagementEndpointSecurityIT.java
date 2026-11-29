@@ -4,7 +4,7 @@ import com.educore.repository.AccountRepository;
 import com.educore.support.AbstractIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.actuate.observability.AutoConfigureObservability;
+import org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalManagementPort;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** Actuator lives on the management port: health is open, every other endpoint needs an ADMIN token. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 // Spring Boot disables metrics export (and therefore the Prometheus endpoint) in tests unless asked.
-@AutoConfigureObservability(tracing = false)
+@AutoConfigureMetrics
 class ManagementEndpointSecurityIT extends AbstractIntegrationTest {
 
     private final HttpClient http = HttpClient.newHttpClient();

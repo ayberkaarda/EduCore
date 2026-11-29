@@ -17,11 +17,9 @@ import com.educore.security.AuthenticatedUser;
 import com.educore.security.JwtService;
 import com.educore.support.AbstractIntegrationTest;
 import com.educore.weather.WeatherClient;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -30,8 +28,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -240,7 +240,7 @@ public abstract class AuthzIntegrationSupport extends AbstractIntegrationTest {
     }
 
     /** Adds the bearer token of {@code caller} (if any), a fresh client IP and a JSON body (if any). */
-    protected MockHttpServletRequestBuilder as(Account caller, MockHttpServletRequestBuilder request, Object body)
+    protected <B extends AbstractMockHttpServletRequestBuilder<?>> B as(Account caller, B request, Object body)
             throws Exception {
         request.with(from(newIp()));
         if (caller != null) {
@@ -252,7 +252,8 @@ public abstract class AuthzIntegrationSupport extends AbstractIntegrationTest {
         return request;
     }
 
-    protected MvcResult perform(Account caller, MockHttpServletRequestBuilder request, Object body) throws Exception {
+    protected MvcResult perform(Account caller, AbstractMockHttpServletRequestBuilder<?> request, Object body)
+            throws Exception {
         return mockMvc.perform(as(caller, request, body)).andReturn();
     }
 

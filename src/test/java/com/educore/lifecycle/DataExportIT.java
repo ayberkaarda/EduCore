@@ -4,11 +4,11 @@ import com.educore.auth.UsernameHasher;
 import com.educore.entity.Account;
 import com.educore.entity.Course;
 import com.educore.entity.Role;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,22 +54,22 @@ class DataExportIT extends LifecycleIntegrationSupport {
         assertThat(result.getResponse().getHeader(HttpHeaders.CONTENT_DISPOSITION))
                 .matches("attachment; filename=\"educore-account-export-\\d{8}\\.json\"");
         JsonNode export = body(result);
-        assertThat(export.fieldNames()).toIterable().containsExactlyInAnyOrder("format", "exportedAt", "profile",
+        assertThat(export.propertyNames()).containsExactlyInAnyOrder("format", "exportedAt", "profile",
                 "enrollments", "securityEvents", "securityEventsTruncated");
-        assertThat(export.get("format").asText()).isEqualTo("educore.account-export.v1");
+        assertThat(export.get("format").asString()).isEqualTo("educore.account-export.v1");
         assertThat(export.get("securityEventsTruncated").asBoolean()).isFalse();
 
         JsonNode profile = export.get("profile");
-        assertThat(profile.fieldNames()).toIterable().containsExactlyInAnyOrder("id", "username", "firstName",
+        assertThat(profile.propertyNames()).containsExactlyInAnyOrder("id", "username", "firstName",
                 "lastName", "studentNumber", "role", "ipAddress", "status");
         assertThat(profile.get("id").asLong()).isEqualTo(user.getId());
-        assertThat(profile.get("username").asText()).isEqualTo(user.getUsername());
-        assertThat(profile.get("studentNumber").asText()).isEqualTo(user.getStudentNumber());
-        assertThat(profile.get("status").asText()).isEqualTo("ACTIVE");
+        assertThat(profile.get("username").asString()).isEqualTo(user.getUsername());
+        assertThat(profile.get("studentNumber").asString()).isEqualTo(user.getStudentNumber());
+        assertThat(profile.get("status").asString()).isEqualTo("ACTIVE");
 
         List<Long> courseIds = new ArrayList<>();
         export.get("enrollments").forEach(enrollment -> {
-            assertThat(enrollment.fieldNames()).toIterable().containsExactlyInAnyOrder("courseId", "courseName",
+            assertThat(enrollment.propertyNames()).containsExactlyInAnyOrder("courseId", "courseName",
                     "term", "instructor", "enrolledAt");
             courseIds.add(enrollment.get("courseId").asLong());
         });
@@ -77,13 +77,13 @@ class DataExportIT extends LifecycleIntegrationSupport {
 
         Map<String, JsonNode> events = new java.util.HashMap<>();
         export.get("securityEvents").forEach(event -> {
-            assertThat(event.fieldNames()).toIterable().containsExactlyInAnyOrder("type", "at", "involvement", "ip");
-            events.put(event.get("type").asText(), event);
+            assertThat(event.propertyNames()).containsExactlyInAnyOrder("type", "at", "involvement", "ip");
+            events.put(event.get("type").asString(), event);
         });
-        assertThat(events.get("AUTH_LOGIN_SUCCESS").get("involvement").asText()).isEqualTo("ACTOR_AND_TARGET");
-        assertThat(events.get("AUTH_LOGIN_SUCCESS").get("ip").asText()).isEqualTo(loginIp);
+        assertThat(events.get("AUTH_LOGIN_SUCCESS").get("involvement").asString()).isEqualTo("ACTOR_AND_TARGET");
+        assertThat(events.get("AUTH_LOGIN_SUCCESS").get("ip").asString()).isEqualTo(loginIp);
         // An ADMIN's action on the account is listed, without the ADMIN's IP address.
-        assertThat(events.get("ENROLLMENT_CHANGED").get("involvement").asText()).isEqualTo("TARGET");
+        assertThat(events.get("ENROLLMENT_CHANGED").get("involvement").asString()).isEqualTo("TARGET");
         assertThat(events.get("ENROLLMENT_CHANGED").get("ip").isNull()).isTrue();
         assertThat(result.getResponse().getContentAsString()).doesNotContain(adminIp);
 
@@ -127,7 +127,7 @@ class DataExportIT extends LifecycleIntegrationSupport {
 
         assertThat(limited.getResponse().getStatus()).isEqualTo(429);
         assertThat(limited.getResponse().getContentType()).startsWith("application/problem+json");
-        assertThat(body(limited).get("code").asText()).isEqualTo("rate-limit/exceeded");
+        assertThat(body(limited).get("code").asString()).isEqualTo("rate-limit/exceeded");
         long retryAfter = Long.parseLong(limited.getResponse().getHeader(HttpHeaders.RETRY_AFTER));
         assertThat(retryAfter).isBetween(1L, 60L);
         assertThat(limited.getResponse().getHeader(HttpHeaders.CONTENT_DISPOSITION)).isNull();
@@ -141,13 +141,13 @@ class DataExportIT extends LifecycleIntegrationSupport {
     void exportRequiresAnActiveSignedInAccount() throws Exception {
         MvcResult anonymous = perform(null, get("/api/v1/me/export"), null);
         assertThat(anonymous.getResponse().getStatus()).isEqualTo(401);
-        assertThat(body(anonymous).get("code").asText()).isEqualTo("auth/unauthenticated");
+        assertThat(body(anonymous).get("code").asString()).isEqualTo("auth/unauthenticated");
 
         Account pending = account(Role.USER);
         assertThat(requestDeletion(pending, PASSWORD).getResponse().getStatus()).isEqualTo(202);
         MvcResult denied = perform(pending, get("/api/v1/me/export"), null);
         assertThat(denied.getResponse().getStatus()).isEqualTo(403);
-        assertThat(body(denied).get("code").asText()).isEqualTo("account/pending-deletion");
+        assertThat(body(denied).get("code").asString()).isEqualTo("account/pending-deletion");
 
         Account deactivated = account(Role.USER);
         jdbc.update("UPDATE account SET status = 'DEACTIVATED' WHERE id = ?", deactivated.getId());

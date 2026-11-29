@@ -4,10 +4,10 @@ import com.educore.authz.AuthzIntegrationSupport;
 import com.educore.entity.Account;
 import com.educore.entity.Course;
 import com.educore.entity.Role;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -287,7 +287,7 @@ class ValidationIT extends AuthzIntegrationSupport {
                     new String[]{"direction", "desc nulls first"})) {
                 MvcResult result = perform(admin, get(route).param(params[0], params[1]), null);
                 assertThat(result.getResponse().getStatus()).as("%s %s=%s", route, params[0], params[1]).isEqualTo(400);
-                assertThat(body(result).get("code").asText()).isEqualTo("sort/invalid");
+                assertThat(body(result).get("code").asString()).isEqualTo("sort/invalid");
                 assertThat(result.getResponse().getContentAsString()).doesNotContain(params[1]);
             }
         }
@@ -347,15 +347,15 @@ class ValidationIT extends AuthzIntegrationSupport {
         assertThat(result.getResponse().getStatus()).as(raw).isEqualTo(400);
         assertThat(result.getResponse().getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         JsonNode problem = body(result);
-        assertThat(problem.get("code").asText()).isEqualTo(code);
-        assertThat(problem.get("type").asText()).isEqualTo("/problems/" + code);
+        assertThat(problem.get("code").asString()).isEqualTo(code);
+        assertThat(problem.get("type").asString()).isEqualTo("/problems/" + code);
         assertThat(errors(problem)).containsExactlyInAnyOrder(expectedErrors);
         assertThat(raw).doesNotContain(SECRET_VALUE).doesNotContain("Exception").doesNotContain("rejected");
     }
 
     private static List<String> errors(JsonNode problem) {
         List<String> errors = new ArrayList<>();
-        problem.path("errors").forEach(error -> errors.add(error.get("field").asText() + ":" + error.get("code").asText()));
+        problem.path("errors").forEach(error -> errors.add(error.get("field").asString() + ":" + error.get("code").asString()));
         return errors;
     }
 }

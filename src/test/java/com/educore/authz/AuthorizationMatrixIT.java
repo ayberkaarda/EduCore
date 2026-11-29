@@ -3,7 +3,6 @@ package com.educore.authz;
 import com.educore.entity.Account;
 import com.educore.entity.Course;
 import com.educore.entity.Role;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -18,10 +17,12 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -74,7 +75,7 @@ class AuthorizationMatrixIT extends AuthzIntegrationSupport {
 
     @FunctionalInterface
     interface RequestFactory {
-        MockHttpServletRequestBuilder build(Cell cell) throws Exception;
+        AbstractMockHttpServletRequestBuilder<?> build(Cell cell) throws Exception;
     }
 
     /** One row of {@code src/test/resources/rbac-matrix.csv}. */

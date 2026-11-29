@@ -91,7 +91,7 @@ class CourseConcurrencyIT extends PublicApiTestSupport {
 
         MvcResult result = edit.get(30, TimeUnit.SECONDS);
         assertThat(result.getResponse().getStatus()).isEqualTo(409);
-        assertThat(body(result).get("code").asText()).isEqualTo("request/concurrent-modification");
+        assertThat(body(result).get("code").asString()).isEqualTo("request/concurrent-modification");
         Course stored = courseRepository.findById(course.getId()).orElseThrow();
         assertThat(stored.isPublished()).isFalse();
         assertThat(stored.getTerm()).isEqualTo("2026/1");
@@ -113,9 +113,9 @@ class CourseConcurrencyIT extends PublicApiTestSupport {
 
         MvcResult result = create.get(30, TimeUnit.SECONDS);
         assertThat(result.getResponse().getStatus()).as(result.getResponse().getContentAsString()).isEqualTo(201);
-        assertThat(body(result).get("slug").asText()).isEqualTo(stem + "-2");
+        assertThat(body(result).get("slug").asString()).isEqualTo(stem + "-2");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM security_event WHERE type = 'COURSE_CHANGED' "
-                + "AND details ->> 'courseId' = ?", Integer.class, body(result).get("id").asText())).isEqualTo(1);
+                + "AND details ->> 'courseId' = ?", Integer.class, body(result).get("id").asString())).isEqualTo(1);
     }
 
     @Test
@@ -134,7 +134,7 @@ class CourseConcurrencyIT extends PublicApiTestSupport {
 
         MvcResult result = create.get(30, TimeUnit.SECONDS);
         assertThat(result.getResponse().getStatus()).isEqualTo(409);
-        assertThat(body(result).get("code").asText()).isEqualTo("course/slug-taken");
+        assertThat(body(result).get("code").asString()).isEqualTo("course/slug-taken");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM course WHERE name = ?", Integer.class, name)).isZero();
     }
 
