@@ -33,7 +33,9 @@ class FlywayMigrationIT extends AbstractIntegrationTest {
                 "SELECT sequence_name FROM information_schema.sequences WHERE sequence_schema = 'public'",
                 String.class);
 
-        assertThat(sequences).contains("batch_job_seq", "batch_job_execution_seq", "batch_step_execution_seq");
+        // Spring Batch 6 names: V43 renamed batch_job_seq.
+        assertThat(sequences).contains("batch_job_instance_seq", "batch_job_execution_seq", "batch_step_execution_seq")
+                .doesNotContain("batch_job_seq");
     }
 
     @Test
