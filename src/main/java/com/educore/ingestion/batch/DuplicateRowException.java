@@ -1,6 +1,6 @@
 package com.educore.ingestion.batch;
 
-import org.springframework.batch.item.validator.ValidationException;
+import org.springframework.batch.infrastructure.item.validator.ValidationException;
 
 /**
  * A row whose key (student number, course name) already appeared earlier in the file

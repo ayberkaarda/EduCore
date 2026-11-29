@@ -1,7 +1,7 @@
 package com.educore.ingestion.batch;
 
-import org.springframework.batch.item.ItemProcessor;
-import org.springframework.batch.item.validator.ValidationException;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.validator.ValidationException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 

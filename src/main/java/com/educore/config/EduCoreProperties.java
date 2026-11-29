@@ -197,7 +197,8 @@ public record EduCoreProperties(
      * {@code educore.ingestion.*}: CSV ingestion. {@code baseDir} holds {@code inbox/} (watched),
      * {@code processing/}, {@code done/} and {@code failed/}. A file must have been unchanged for
      * {@code stableAfter} before it is picked up; the inbox is scanned every {@code pollInterval}.
-     * {@code threads} is the size of the multi-threaded batch step's executor; {@code skipLimit} the number of
+     * {@code threads} is the size of the multi-threaded batch step's executor (Spring Batch runs at most four
+     * chunks of one step at a time, so values above 4 add idle threads only); {@code skipLimit} the number of
      * rows a job may skip before it fails; {@code chunkSize} the rows written per transaction. Chunks running at
      * the same time count skips separately until they commit, so a job can skip up to
      * {@code skipLimit + threads * chunkSize} rows before the limit stops it. {@code maxRecordLength} caps one
