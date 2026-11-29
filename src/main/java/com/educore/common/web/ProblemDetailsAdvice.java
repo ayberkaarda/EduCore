@@ -101,7 +101,7 @@ public class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
     /** The request body exceeded {@link RequestBodyLimitFilter}'s limit while it was being read. */
     @ExceptionHandler(RequestBodyTooLargeException.class)
     public ResponseEntity<ProblemDetail> handleBodyTooLarge(HttpServletRequest request) {
-        return respond(problems.forStatus(HttpStatus.PAYLOAD_TOO_LARGE, request.getRequestURI()), new HttpHeaders());
+        return respond(problems.forStatus(HttpStatus.CONTENT_TOO_LARGE, request.getRequestURI()), new HttpHeaders());
     }
 
     @ExceptionHandler(Exception.class)
@@ -130,7 +130,7 @@ public class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
         ProblemDetail problem;
         if (RequestBodyTooLargeException.isCauseOf(ex)) {
             // Jackson reports the aborted stream as an unreadable message; the cause is the size limit.
-            statusCode = HttpStatus.PAYLOAD_TOO_LARGE;
+            statusCode = HttpStatus.CONTENT_TOO_LARGE;
             problem = problems.forStatus(statusCode, path);
         } else if (statusCode.is5xxServerError()) {
             problem = serverError(statusCode, ex, servletRequest, servletResponse);

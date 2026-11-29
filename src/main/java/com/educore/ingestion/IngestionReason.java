@@ -16,7 +16,7 @@ public enum IngestionReason {
     INVALID_LINE_BREAK(HttpStatus.BAD_REQUEST, "Lines must end with LF or CR LF; a bare CR is not allowed."),
     RECORD_TOO_LONG(HttpStatus.BAD_REQUEST, "A line exceeds the configured maximum length."),
     EMPTY_FILE(HttpStatus.BAD_REQUEST, "The file is empty."),
-    FILE_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE, "The file exceeds the configured size limit."),
+    FILE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "The file exceeds the configured size limit."),
     NOT_TEXT(HttpStatus.BAD_REQUEST, "The file is not a text file."),
     NOT_UTF8(HttpStatus.BAD_REQUEST, "The file is not valid UTF-8."),
     INVALID_HEADER(HttpStatus.BAD_REQUEST, "The header line does not match a supported CSV schema."),
@@ -25,8 +25,8 @@ public enum IngestionReason {
     DUPLICATE(HttpStatus.CONFLICT, "A file with the same content was already imported."),
 
     // Job outcomes.
-    SKIP_LIMIT_EXCEEDED(HttpStatus.UNPROCESSABLE_ENTITY, "Too many rows were rejected."),
-    NO_ROWS_WRITTEN(HttpStatus.UNPROCESSABLE_ENTITY, "No row could be imported."),
+    SKIP_LIMIT_EXCEEDED(HttpStatus.UNPROCESSABLE_CONTENT, "Too many rows were rejected."),
+    NO_ROWS_WRITTEN(HttpStatus.UNPROCESSABLE_CONTENT, "No row could be imported."),
     JOB_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "The import job failed."),
     INTERRUPTED(HttpStatus.INTERNAL_SERVER_ERROR, "The import was interrupted by an application stop."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "The import failed unexpectedly.");

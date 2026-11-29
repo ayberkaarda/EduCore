@@ -5,15 +5,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.integration.dsl.IntegrationFlow;
 import org.springframework.integration.dsl.Pollers;
-import org.springframework.integration.file.FileReadingMessageSource;
 import org.springframework.integration.file.filters.ChainFileListFilter;
 import org.springframework.integration.file.filters.FileSystemPersistentAcceptOnceFileListFilter;
 import org.springframework.integration.file.filters.LastModifiedFileListFilter;
 import org.springframework.integration.file.filters.RegexPatternFileListFilter;
+import org.springframework.integration.file.inbound.FileReadingMessageSource;
 import org.springframework.integration.jdbc.metadata.JdbcMetadataStore;
 
-import javax.sql.DataSource;
 import java.io.File;
+import javax.sql.DataSource;
 
 /**
  * Spring Integration inbound adapter on {@code <base-dir>/inbox}. Files pass a chain of filters, each
