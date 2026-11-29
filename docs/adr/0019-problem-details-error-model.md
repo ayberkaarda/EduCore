@@ -21,7 +21,7 @@ and exception messages could reach responses.
   `ProblemHeaderContributor`.
 - Every problem carries a stable `code`, a fixed `detail` and `instance`; 5xx problems carry only a
   `correlationId` equal to `X-Request-Id`. Stack traces and exception messages are never included
-  (`server.error.include-*: never`).
+  (`spring.web.error.include-*: never`).
 
 ## Consequences
 

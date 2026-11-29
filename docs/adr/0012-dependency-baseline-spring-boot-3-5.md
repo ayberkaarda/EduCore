@@ -1,6 +1,6 @@
 # 0012. Dependency baseline: Spring Boot 3.5 and matching libraries
 
-- Status: Accepted
+- Status: Superseded by [ADR 0040](0040-dependency-baseline-spring-boot-4-1.md)
 - Date: 2026-10-01
 - Original decision: D-NEW-04
 
