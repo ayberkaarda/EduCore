@@ -26,6 +26,9 @@ env:
   # The Maven wrapper downloads its distribution from Google's Maven Central mirror: repo.maven.apache.org
   # rate-limits GitHub runners (HTTP 429). The zip is checked against distributionSha256Sum either way.
   MVNW_REPOURL: https://maven-central.storage-download.googleapis.com/maven2
+  # The backend image build (docker build / docker compose build) resolves Maven artifacts through the same mirror;
+  # the build stage verifies checksums strictly.
+  MAVEN_MIRROR_URL: https://maven-central.storage-download.googleapis.com/maven2
 
 jobs:
   secrets:
@@ -171,7 +174,7 @@ jobs:
       # context, and they would need a Docker daemon (docs/ops/CI.md).
       - name: Build backend image
         if: matrix.image == 'backend'
-        run: docker build --build-arg SKIP_TESTS=true -t "$IMAGE" .
+        run: docker build --build-arg SKIP_TESTS=true --build-arg MAVEN_MIRROR_URL="$MAVEN_MIRROR_URL" -t "$IMAGE" .
 
       - name: Build frontend image
         if: matrix.image == 'frontend'

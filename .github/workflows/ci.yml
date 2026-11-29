@@ -21,6 +21,9 @@ env:
   # The Maven wrapper downloads its distribution from Google's Maven Central mirror: repo.maven.apache.org
   # rate-limits GitHub runners (HTTP 429). The zip is checked against distributionSha256Sum either way.
   MVNW_REPOURL: https://maven-central.storage-download.googleapis.com/maven2
+  # The backend image build (docker build / docker compose build) resolves Maven artifacts through the same mirror;
+  # the build stage verifies checksums strictly.
+  MAVEN_MIRROR_URL: https://maven-central.storage-download.googleapis.com/maven2
 
 jobs:
   backend:
@@ -313,7 +316,9 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ${{ matrix.context }}
-          build-args: ${{ matrix.build-args }}
+          build-args: |
+            ${{ matrix.build-args }}
+            MAVEN_MIRROR_URL=${{ env.MAVEN_MIRROR_URL }}
           push: ${{ startsWith(github.ref, 'refs/tags/v') && matrix.publish }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
