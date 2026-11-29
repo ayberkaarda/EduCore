@@ -12,6 +12,8 @@
 #                 ZAP_NETWORK=educore_educore-network scripts/zap-local.sh https://educore-frontend:8443
 #   ZAP_IMAGE     ZAP image (default: pinned ghcr.io/zaproxy/zaproxy:stable digest)
 #   ZAP_MINUTES   spider duration in minutes (default: 2)
+#   ZAP_ADD_HOST  optional host:ip entry for the ZAP container (docker run --add-host), e.g.
+#                 educore.zap.test:127.0.0.1 when the target name exists only in the host's hosts file
 #
 # Rules and their actions: zap/baseline.conf (every IGNORE carries a written justification). Reports
 # (HTML, JSON, Markdown) are written to zap/reports/. Exit codes: 0 no High alert and no FAIL rule triggered,
@@ -23,11 +25,15 @@ target="${1:-https://localhost}"
 network="${ZAP_NETWORK:-host}"
 image="${ZAP_IMAGE:-ghcr.io/zaproxy/zaproxy:stable@sha256:781a2bdaea47324e7bab583e2263f21d257b0aee61ed51521a5be45f5f5081ef}"
 minutes="${ZAP_MINUTES:-2}"
+add_host="${ZAP_ADD_HOST:-}"
 
 die() { echo "zap-local: $*" >&2; exit 2; }
 [[ "$target" =~ ^https?://[^[:space:]]+$ ]] || die "TARGET_URL must be an http(s) URL"
 [[ "$minutes" =~ ^[1-9][0-9]*$ ]] || die "ZAP_MINUTES must be a positive integer"
+[[ -z "$add_host" || "$add_host" =~ ^[A-Za-z0-9.-]+:[0-9a-fA-F.:]+$ ]] || die "ZAP_ADD_HOST must be host:ip"
 command -v docker > /dev/null 2>&1 || die "docker CLI not found"
+host_args=()
+[[ -n "$add_host" ]] && host_args=(--add-host "$add_host")
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 conf="$root/zap/baseline.conf"
@@ -43,7 +49,7 @@ host_work="$(cd "$work" && { pwd -W 2> /dev/null || pwd; })"
 
 echo "zap-local: scanning $target (network: $network, spider: ${minutes} min)"
 set +e
-docker run --rm --network "$network" -v "$host_work:/zap/wrk:rw" "$image" \
+docker run --rm --network "$network" "${host_args[@]}" -v "$host_work:/zap/wrk:rw" "$image" \
   zap-baseline.py -t "$target" -c baseline.conf -m "$minutes" -I -j \
   -r zap-report.html -J zap-report.json -w zap-report.md
 zap_rc=$?
