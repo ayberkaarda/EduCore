@@ -2,7 +2,7 @@
 
 **English** | [Türkçe](./README.tr.md)
 
-EduCore is a course and student management system for one institution, with a **Spring Boot 3.5** API, a **React Router 8** frontend and **PostgreSQL**. It keeps accounts, courses and enrollments, imports students and courses from CSV files with row-level reports, sends signed webhooks, publishes a prerendered public course catalog, and covers the account lifecycle from creation to erasure, including backups that never bring an erased person back.
+EduCore is a course and student management system for one institution, with a **Spring Boot 4.1** API, a **React Router 8** frontend and **PostgreSQL**. It keeps accounts, courses and enrollments, imports students and courses from CSV files with row-level reports, sends signed webhooks, publishes a prerendered public course catalog, and covers the account lifecycle from creation to erasure, including backups that never bring an erased person back.
 
 > **Project status:** release 1.0.0 (2026-10-02, [CHANGELOG](CHANGELOG.md)). The hardening program P0–P10 is complete. The release was checked with a threat model, a static audit and attack tests; the findings, their fixes and the remaining risks are listed in [Security status](#security-status). Read it before running EduCore anywhere other than a local machine.
 
@@ -41,21 +41,22 @@ Every item below maps to code in this repository.
 
 | Layer | Technology | Version (source) |
 |---|---|---|
-| Language | Java | 21 (`pom.xml`, `Dockerfile`) |
-| Backend framework | Spring Boot: Web, Data JPA, Security, Validation, Batch, Integration (`spring-integration-file`, `spring-integration-jdbc`), Actuator | 3.5.16 (`pom.xml` parent) |
-| Persistence | Hibernate ORM, Spring Batch | 6.6.53, 5.2.6 (Spring Boot BOM) |
-| Cloud | Spring Cloud OpenFeign | 2025.0.3 BOM (OpenFeign 4.3.3) |
+| Language | Java | 25 (`pom.xml`, `Dockerfile`) |
+| Backend framework | Spring Boot: Web MVC, Data JPA, Security, Validation, Batch (JDBC job repository), Integration (`spring-integration-file`, `spring-integration-jdbc`), Actuator | 4.1.3 (`pom.xml` parent) |
+| Persistence | Hibernate ORM, Spring Batch | 7.4.15, 6.0.6 (Spring Boot BOM) |
+| Cloud | Spring Cloud OpenFeign | 2025.1.5 BOM (OpenFeign 5.0.4) |
 | Tokens | jjwt (`jjwt-api`, `jjwt-impl`, `jjwt-jackson`) | 0.12.7 |
 | Rate limiting | Bucket4j (`bucket4j_jdk17-core`) with Caffeine | 8.20.0; Caffeine from the Spring Boot BOM |
-| Webhook transport | Apache HttpClient 5 / HttpCore 5 | 5.6.4 / 5.4.3 (`pom.xml` overrides) |
-| API document | springdoc-openapi (Swagger UI in `dev` only) | 2.8.17 |
-| Security overrides | Tomcat, Jackson BOM, PostgreSQL JDBC, Bouncy Castle | 10.1.60, 2.21.7, 42.7.12, 1.85 (`pom.xml` properties) |
+| Webhook transport | Apache HttpClient 5 / HttpCore 5 | 5.6.5 / 5.4.4 (Spring Boot BOM) |
+| API document | springdoc-openapi (Swagger UI in `dev` only) | 3.2.1 |
+| JSON | Jackson 3 (application); Jackson 2 only as the jjwt serializer (`jjwt-jackson`) | 3.1.8; 2.21.8 (Spring Boot BOM) |
+| Server and drivers | Tomcat, PostgreSQL JDBC, Bouncy Castle | 11.0.27, 42.7.14 (Spring Boot BOM); 1.85.2 (Spring Cloud BOM) |
 | Metrics | Micrometer Prometheus registry | Spring Boot BOM |
-| Boilerplate | Lombok | 1.18.40 |
+| Boilerplate | Lombok | 1.18.48 (Spring Boot BOM) |
 | Database | PostgreSQL | `postgres:15`, pinned by digest |
-| Migrations | Flyway Core + `flyway-database-postgresql` | 11.7.2 (Spring Boot BOM) |
-| Tests | JUnit 5, Testcontainers (PostgreSQL), Spring Batch Test, Spring Security Test, ArchUnit | Testcontainers 1.21.4 (Spring Boot BOM), ArchUnit 1.4.1 |
-| Coverage and SBOM | JaCoCo Maven plugin, CycloneDX Maven plugin | 0.8.15, 2.9.3 |
+| Migrations | Flyway Core + `flyway-database-postgresql` | 12.4.0 (Spring Boot BOM, `spring-boot-starter-flyway`) |
+| Tests | JUnit 5, Testcontainers (PostgreSQL), Spring Batch Test, Spring Security Test, ArchUnit | Testcontainers 2.0.5 (Spring Boot BOM), ArchUnit 1.4.1 |
+| Coverage and SBOM | JaCoCo Maven plugin, CycloneDX Maven plugin | 0.8.15, 2.9.3 (Spring Boot BOM) |
 | Build | Maven Wrapper | Maven 3.9.16 (`.mvn/wrapper/maven-wrapper.properties`) |
 | Frontend | React, React DOM; React Router (framework mode, `@react-router/dev` and `@react-router/node`) | ^19.2.7; ^8.5.3 |
 | Frontend data and forms | `@tanstack/react-query` ^5.104.0, axios ^1.20.0, react-hook-form ^7.89.0, zod ^4.6.5 | `frontend/package.json` |

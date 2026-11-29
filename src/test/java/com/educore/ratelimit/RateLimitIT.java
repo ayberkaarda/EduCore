@@ -3,12 +3,12 @@ package com.educore.ratelimit;
 import com.educore.authz.AuthzIntegrationSupport;
 import com.educore.entity.Account;
 import com.educore.entity.Role;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import tools.jackson.databind.JsonNode;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -56,7 +56,7 @@ class RateLimitIT extends AuthzIntegrationSupport {
         assertThat(Long.parseLong(retryAfter)).isBetween(1L, 60L);
         assertThat(result.getResponse().getContentType()).startsWith("application/problem+json");
         JsonNode problem = body(result);
-        assertThat(problem.get("code").asText()).isEqualTo("rate-limit/exceeded");
+        assertThat(problem.get("code").asString()).isEqualTo("rate-limit/exceeded");
         assertThat(problem.get("status").asInt()).isEqualTo(429);
     }
 

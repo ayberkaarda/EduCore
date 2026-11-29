@@ -4,14 +4,14 @@ import com.educore.entity.Account;
 import com.educore.entity.JobLog;
 import com.educore.entity.JobLogStatus;
 import com.educore.entity.Role;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.educore.security.AuthenticatedUser;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.JsonNode;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -60,10 +60,10 @@ class ImportUploadIT extends IngestionIntegrationSupport {
 
         assertThat(result.getResponse().getStatus()).isEqualTo(202);
         JsonNode body = body(result);
-        assertThat(body.get("kind").asText()).isEqualTo("COURSES");
+        assertThat(body.get("kind").asString()).isEqualTo("COURSES");
         assertThat(body.get("rows").asInt()).isEqualTo(1);
         assertThat(body.get("size").asLong()).isEqualTo(content.length);
-        assertThat(body.get("inboxFileName").asText()).matches("[0-9a-f]{8}_My_Courses_" + token + "\\.csv");
+        assertThat(body.get("inboxFileName").asString()).matches("[0-9a-f]{8}_My_Courses_" + token + "\\.csv");
         JobLog log = awaitClosedJobLog(token, Duration.ofSeconds(30));
         assertThat(log.getStatus()).isEqualTo(JobLogStatus.SUCCEEDED);
         assertThat(courseRepository.findByName(course)).isPresent();
@@ -260,6 +260,6 @@ class ImportUploadIT extends IngestionIntegrationSupport {
     private void assertProblem(MvcResult result, int status, String code) throws Exception {
         assertThat(result.getResponse().getStatus()).as(result.getResponse().getContentAsString()).isEqualTo(status);
         assertThat(result.getResponse().getContentType()).startsWith("application/problem+json");
-        assertThat(body(result).get("code").asText()).isEqualTo(code);
+        assertThat(body(result).get("code").asString()).isEqualTo(code);
     }
 }

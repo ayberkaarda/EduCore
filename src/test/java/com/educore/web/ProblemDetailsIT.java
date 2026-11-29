@@ -5,30 +5,30 @@ import com.educore.entity.Role;
 import com.educore.repository.AccountRepository;
 import com.educore.security.AuthenticatedUser;
 import com.educore.security.JwtService;
-import com.educore.weather.WeatherService;
 import com.educore.support.AbstractIntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.educore.weather.WeatherService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalManagementPort;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -36,7 +36,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -112,13 +111,13 @@ class ProblemDetailsIT extends AbstractIntegrationTest {
         HttpResponse<String> malformed = send("POST", "/api/v1/admin/courses", account(Role.ADMIN),
                 "application/json", "{\"name\": ");
         JsonNode problem = assertProblem(malformed, 400, "request/invalid");
-        assertThat(problem.get("errors").get(0).get("field").asText()).isEqualTo("body");
-        assertThat(problem.get("errors").get(0).get("code").asText()).isEqualTo("malformed");
+        assertThat(problem.get("errors").get(0).get("field").asString()).isEqualTo("body");
+        assertThat(problem.get("errors").get(0).get("code").asString()).isEqualTo("malformed");
 
         HttpResponse<String> invalidField = send("PUT", "/api/v1/me", account(Role.USER), "application/json",
                 "{\"firstName\":\"<img src=x onerror=alert(1)>\",\"lastName\":\"Valid\"}");
         JsonNode fieldProblem = assertProblem(invalidField, 400, "request/invalid");
-        assertThat(fieldProblem.get("errors").get(0).get("field").asText()).isEqualTo("firstName");
+        assertThat(fieldProblem.get("errors").get(0).get("field").asString()).isEqualTo("firstName");
         assertThat(invalidField.body()).doesNotContain("onerror");
     }
 
@@ -245,7 +244,7 @@ class ProblemDetailsIT extends AbstractIntegrationTest {
         HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
 
         JsonNode problem = assertProblem(response, 500, "server/internal-error");
-        assertThat(problem.get("correlationId").asText()).isEqualTo("problem-it-500");
+        assertThat(problem.get("correlationId").asString()).isEqualTo("problem-it-500");
         assertThat(response.headers().firstValue("X-Request-Id")).hasValue("problem-it-500");
         assertThat(problem.has("errors")).isFalse();
         assertThat(output.getAll()).contains("correlationId=problem-it-500").contains("IllegalStateException");
@@ -285,7 +284,7 @@ class ProblemDetailsIT extends AbstractIntegrationTest {
             assertThat(response.statusCode()).as(response.request().uri().toString()).isEqualTo(400);
             assertThat(response.body()).as(response.request().uri().toString()).doesNotContain(SENTINEL);
             JsonNode problem = json.readTree(response.body());
-            assertProblem(response, 400, problem.get("code").asText());
+            assertProblem(response, 400, problem.get("code").asString());
         }
     }
 
@@ -365,7 +364,7 @@ class ProblemDetailsIT extends AbstractIntegrationTest {
         HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
 
         JsonNode problem = assertProblem(response, 500, "server/internal-error");
-        assertThat(problem.get("correlationId").asText()).isEqualTo("problem-it-async");
+        assertThat(problem.get("correlationId").asString()).isEqualTo("problem-it-async");
         assertThat(output.getAll()).contains("correlationId=problem-it-async");
     }
 
@@ -414,12 +413,12 @@ class ProblemDetailsIT extends AbstractIntegrationTest {
      */
     private JsonNode assertShape(String body, int status, String code, String instance) throws Exception {
         JsonNode problem = json.readTree(body);
-        assertThat(problem.get("type").asText()).isEqualTo("/problems/" + code);
-        assertThat(problem.get("code").asText()).isEqualTo(code);
+        assertThat(problem.get("type").asString()).isEqualTo("/problems/" + code);
+        assertThat(problem.get("code").asString()).isEqualTo(code);
         assertThat(problem.get("status").asInt()).isEqualTo(status);
-        assertThat(problem.get("title").asText()).isNotBlank();
-        assertThat(problem.get("detail").asText()).isNotBlank();
-        assertThat(problem.get("instance").asText()).isEqualTo(instance);
+        assertThat(problem.get("title").asString()).isNotBlank();
+        assertThat(problem.get("detail").asString()).isNotBlank();
+        assertThat(problem.get("instance").asString()).isEqualTo(instance);
         Set<String> expected = new java.util.HashSet<>(REQUIRED_MEMBERS);
         if (code.equals("request/invalid") || code.equals("auth/invalid-request")) {
             expected.add("errors");
@@ -427,20 +426,18 @@ class ProblemDetailsIT extends AbstractIntegrationTest {
         if (status >= 500) {
             expected.add("correlationId");
         }
-        List<String> members = new ArrayList<>();
-        Iterator<String> names = problem.fieldNames();
-        names.forEachRemaining(members::add);
+        List<String> members = new ArrayList<>(problem.propertyNames());
         assertThat(members).as(body).containsExactlyInAnyOrderElementsOf(expected);
         if (expected.contains("errors")) {
             assertThat(problem.get("errors").isArray()).isTrue();
             problem.get("errors").forEach(error -> {
                 List<String> keys = new ArrayList<>();
-                error.fieldNames().forEachRemaining(keys::add);
+                keys.addAll(error.propertyNames());
                 assertThat(keys).as("error entry %s", error).containsExactlyInAnyOrder("field", "code");
             });
         }
         if (status >= 500) {
-            assertThat(problem.get("correlationId").asText()).isNotBlank();
+            assertThat(problem.get("correlationId").asString()).isNotBlank();
         }
         String lower = body.toLowerCase(Locale.ROOT);
         assertThat(lower).as("no internals in %s", body).doesNotContain("exception", "com.educore", "org.springframework",

@@ -11,7 +11,7 @@ What the backend writes to its logs, in which format, and what it never writes. 
 | `json-logs` (optional, e.g. `SPRING_PROFILES_ACTIVE=dev,json-logs`) | Same JSON as prod | same |
 | `dev`, `test` | Spring Boot's human-readable pattern with a `[requestId,userId]` prefix (`logging.pattern.correlation`) | `logback-spring.xml` |
 
-**Why ECS and not `logstash`.** Both are built into Spring Boot 3.5. ECS is a published, versioned schema
+**Why ECS and not `logstash`.** Both are built into Spring Boot (3.4 and later). ECS is a published, versioned schema
 (`ecs.version`) that Elastic/OpenSearch, Grafana Loki/Alloy and Datadog map without custom parsing rules; it
 separates `error.type`, `error.message` and `error.stack_trace`, and names the service (`service.name` from
 `spring.application.name`). The logstash layout has no schema of its own. Switching is one property:

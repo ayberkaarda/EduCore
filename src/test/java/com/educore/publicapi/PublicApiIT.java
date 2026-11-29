@@ -4,7 +4,6 @@ import com.educore.course.CatalogRevision;
 import com.educore.entity.Account;
 import com.educore.entity.Course;
 import com.educore.entity.Role;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -14,11 +13,8 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
+import tools.jackson.databind.JsonNode;
 
-import javax.xml.XMLConstants;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.transform.stream.StreamSource;
-import javax.xml.validation.SchemaFactory;
 import java.io.StringReader;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -29,6 +25,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.stream.StreamSource;
+import javax.xml.validation.SchemaFactory;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -108,17 +108,17 @@ class PublicApiIT extends PublicApiTestSupport {
         assertThat(result.getResponse().getHeader(RobotsTagFilter.HEADER)).isEqualTo("noindex, nofollow");
         JsonNode page = body(result);
         List<String> slugs = new ArrayList<>();
-        page.get("content").forEach(item -> slugs.add(item.get("slug").asText()));
+        page.get("content").forEach(item -> slugs.add(item.get("slug").asString()));
         assertThat(slugs).contains(first.getSlug(), second.getSlug()).doesNotContain(hidden.getSlug());
         assertThat(slugs).hasSize(page.get("totalElements").asInt());
         page.get("content").forEach(item -> assertThat(fieldNames(item)).containsExactlyElementsOf(PUBLIC_COURSE_FIELDS));
 
         JsonNode item = itemWithSlug(page, first.getSlug());
-        assertThat(item.get("name").asText()).isEqualTo(first.getName());
-        assertThat(item.get("term").asText()).isEqualTo("2026/1");
-        assertThat(item.get("instructor").asText()).isEqualTo(first.getInstructor());
-        assertThat(item.get("description").asText()).isEqualTo("First public course.");
-        assertThat(Instant.parse(item.get("updatedAt").asText())).isEqualTo(storedUpdatedAt(first));
+        assertThat(item.get("name").asString()).isEqualTo(first.getName());
+        assertThat(item.get("term").asString()).isEqualTo("2026/1");
+        assertThat(item.get("instructor").asString()).isEqualTo(first.getInstructor());
+        assertThat(item.get("description").asString()).isEqualTo("First public course.");
+        assertThat(Instant.parse(item.get("updatedAt").asString())).isEqualTo(storedUpdatedAt(first));
     }
 
     @Test
@@ -146,7 +146,7 @@ class PublicApiIT extends PublicApiTestSupport {
         MvcResult newestFirst = perform(null, get("/api/v1/public/courses")
                 .param("sort", "updatedAt").param("direction", "desc").param("size", "100"), null);
         List<String> slugs = new ArrayList<>();
-        body(newestFirst).get("content").forEach(item -> slugs.add(item.get("slug").asText()));
+        body(newestFirst).get("content").forEach(item -> slugs.add(item.get("slug").asString()));
         assertThat(slugs.indexOf(newer.getSlug())).isLessThan(slugs.indexOf(older.getSlug()));
 
         MvcResult onePerPage = perform(null, get("/api/v1/public/courses").param("size", "1"), null);
@@ -171,7 +171,7 @@ class PublicApiIT extends PublicApiTestSupport {
         assertThat(found.getResponse().getStatus()).isEqualTo(200);
         assertCachingHeaders(found);
         assertThat(fieldNames(body(found))).containsExactlyElementsOf(PUBLIC_COURSE_FIELDS);
-        assertThat(body(found).get("slug").asText()).isEqualTo(course.getSlug());
+        assertThat(body(found).get("slug").asString()).isEqualTo(course.getSlug());
 
         for (String slug : List.of(hidden.getSlug(), uniqueSlug("unknown"), "Upper-Case", "a--b", "x".repeat(81))) {
             MvcResult missing = perform(null, get("/api/v1/public/courses/" + slug), null);
@@ -215,7 +215,7 @@ class PublicApiIT extends PublicApiTestSupport {
         MvcResult changed = perform(null, get(detail).header(HttpHeaders.IF_NONE_MATCH, before), null);
         assertThat(changed.getResponse().getStatus()).isEqualTo(200);
         assertThat(changed.getResponse().getHeader(HttpHeaders.ETAG)).isNotEqualTo(before);
-        assertThat(body(changed).get("description").asText()).isEqualTo("After.");
+        assertThat(body(changed).get("description").asString()).isEqualTo("After.");
     }
 
     // ---- site facts ---------------------------------------------------------------------------------------
@@ -234,11 +234,11 @@ class PublicApiIT extends PublicApiTestSupport {
         assertCachingHeaders(result);
         JsonNode facts = body(result);
         assertThat(fieldNames(facts)).containsExactly("name", "baseUrl", "description", "languages", "dateModified");
-        assertThat(facts.get("name").asText()).isEqualTo("EduCore");
-        assertThat(facts.get("baseUrl").asText()).isEqualTo(BASE_URL);
-        assertThat(facts.get("description").asText()).startsWith("EduCore is a course and student management platform");
-        assertThat(facts.get("languages")).extracting(JsonNode::asText).containsExactly("tr", "en");
-        assertThat(Instant.parse(facts.get("dateModified").asText())).isEqualTo(revision)
+        assertThat(facts.get("name").asString()).isEqualTo("EduCore");
+        assertThat(facts.get("baseUrl").asString()).isEqualTo(BASE_URL);
+        assertThat(facts.get("description").asString()).startsWith("EduCore is a course and student management platform");
+        assertThat(facts.get("languages")).extracting(JsonNode::asString).containsExactly("tr", "en");
+        assertThat(Instant.parse(facts.get("dateModified").asString())).isEqualTo(revision)
                 .isAfterOrEqualTo(storedUpdatedAt(course))
                 .isBefore(Instant.parse("2031-01-01T00:00:00Z"));
     }
@@ -314,7 +314,7 @@ class PublicApiIT extends PublicApiTestSupport {
                 "instructor", "Instructor Public", "description", "Modern poetry.", "published", true));
         assertThat(created.getResponse().getStatus()).isEqualTo(201);
         JsonNode course = body(created);
-        String generated = course.get("slug").asText();
+        String generated = course.get("slug").asString();
         assertThat(generated).startsWith("cagdas-turk-siiri-x-").matches(com.educore.course.CourseSlugs.PATTERN);
         assertThat(course.get("published").asBoolean()).isTrue();
         assertThat(perform(null, get("/api/v1/public/courses/" + generated), null).getResponse().getStatus())
@@ -325,8 +325,8 @@ class PublicApiIT extends PublicApiTestSupport {
         MvcResult renamed = perform(admin, put("/api/v1/admin/courses/" + id),
                 map("name", name, "term", "2026/3", "instructor", "Instructor Public"));
         assertThat(renamed.getResponse().getStatus()).isEqualTo(200);
-        assertThat(body(renamed).get("slug").asText()).isEqualTo(generated);
-        assertThat(body(renamed).get("description").asText()).isEqualTo("Modern poetry.");
+        assertThat(body(renamed).get("slug").asString()).isEqualTo(generated);
+        assertThat(body(renamed).get("description").asString()).isEqualTo("Modern poetry.");
         assertThat(body(renamed).get("published").asBoolean()).isTrue();
 
         // The slug of a published course is immutable (an unpublish in the same request does not help) ...
@@ -345,7 +345,7 @@ class PublicApiIT extends PublicApiTestSupport {
         MvcResult reslugged = perform(admin, put("/api/v1/admin/courses/" + id),
                 map("name", name, "slug", "modern-poetry-" + id));
         assertThat(reslugged.getResponse().getStatus()).isEqualTo(200);
-        assertThat(body(reslugged).get("slug").asText()).isEqualTo("modern-poetry-" + id);
+        assertThat(body(reslugged).get("slug").asString()).isEqualTo("modern-poetry-" + id);
         assertThat(body(reslugged).get("published").asBoolean()).isFalse();
         assertProblem(perform(null, get("/api/v1/public/courses/modern-poetry-" + id), null), 404, "course/not-found");
 
@@ -501,7 +501,7 @@ class PublicApiIT extends PublicApiTestSupport {
     }
 
     private Instant siteFactsDateModified() throws Exception {
-        return Instant.parse(body(perform(null, get("/api/v1/public/site-facts"), null)).get("dateModified").asText());
+        return Instant.parse(body(perform(null, get("/api/v1/public/site-facts"), null)).get("dateModified").asString());
     }
 
     private Instant storedUpdatedAt(Course course) {
@@ -522,18 +522,18 @@ class PublicApiIT extends PublicApiTestSupport {
     private void assertProblem(MvcResult result, int status, String code) throws Exception {
         assertThat(result.getResponse().getStatus()).as(result.getResponse().getContentAsString()).isEqualTo(status);
         assertThat(result.getResponse().getContentType()).startsWith(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-        assertThat(body(result).get("code").asText()).isEqualTo(code);
+        assertThat(body(result).get("code").asString()).isEqualTo(code);
     }
 
     private static List<String> fieldNames(JsonNode node) {
         List<String> names = new ArrayList<>();
-        node.fieldNames().forEachRemaining(names::add);
+        names.addAll(node.propertyNames());
         return names;
     }
 
     private static JsonNode itemWithSlug(JsonNode page, String slug) {
         for (JsonNode item : page.get("content")) {
-            if (slug.equals(item.get("slug").asText())) {
+            if (slug.equals(item.get("slug").asString())) {
                 return item;
             }
         }

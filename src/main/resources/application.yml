@@ -51,6 +51,18 @@ spring:
             read-timeout: 3000
             follow-redirects: false
 
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
+      include-binding-errors: never
+
+  jackson:
+    # Jackson 3 with the defaults Spring Boot used for Jackson 2 (properties in declaration order rather than
+    # sorted, dates as ISO-8601 text, ...), so request binding and response bodies stay as they were.
+    # StrictJsonConfig adds the strict binding rules on top.
+    use-jackson2-defaults: true
+
   task:
     scheduling:
       # Shared by the CSV inbox poller (runs whole import jobs) and the webhook dispatcher; one thread each
@@ -73,10 +85,6 @@ server:
   forward-headers-strategy: native
   # Request line plus all headers; a larger request is rejected with 400.
   max-http-request-header-size: 16KB
-  error:
-    include-message: never
-    include-stacktrace: never
-    include-binding-errors: never
   tomcat:
     # application/x-www-form-urlencoded bodies (the API itself only accepts JSON and multipart).
     max-http-form-post-size: 1MB
@@ -114,6 +122,9 @@ management:
     health:
       show-details: when-authorized
       roles: ADMIN
+      # No liveness/readiness groups (Spring Boot 4 adds them by default); the probes use /actuator/health.
+      probes:
+        enabled: false
 
 educore:
   security:

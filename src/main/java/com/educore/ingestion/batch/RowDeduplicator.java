@@ -1,6 +1,6 @@
 package com.educore.ingestion.batch;
 
-import org.springframework.batch.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;

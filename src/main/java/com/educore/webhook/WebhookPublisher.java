@@ -1,12 +1,12 @@
 package com.educore.webhook;
 
 import com.educore.config.EduCoreProperties;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -83,7 +83,7 @@ public class WebhookPublisher {
         String payload;
         try {
             payload = objectMapper.writeValueAsString(envelope);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Webhook payload could not be serialised", e);
         }
         deliveries.save(new WebhookDelivery(id, subscriptionId, event, payload, now));

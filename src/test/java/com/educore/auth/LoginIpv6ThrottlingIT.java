@@ -41,7 +41,7 @@ class LoginIpv6ThrottlingIT extends AuthIntegrationSupport {
         MvcResult throttled = failFrom(prefix + ":ffff:eeee:dddd:cccc");
 
         assertThat(throttled.getResponse().getStatus()).isEqualTo(429);
-        assertThat(body(throttled).get("code").asText()).isEqualTo("auth/too-many-attempts");
+        assertThat(body(throttled).get("code").asString()).isEqualTo("auth/too-many-attempts");
         assertThat(throttled.getResponse().getHeader(HttpHeaders.RETRY_AFTER)).isNotBlank();
         assertThat(failFrom(freshSlash64() + "::1").getResponse().getStatus())
                 .as("another /64 has its own bucket").isEqualTo(401);

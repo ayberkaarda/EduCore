@@ -94,7 +94,7 @@ cookies (`credentials: 'include'` / `withCredentials`) only on the auth calls.
   right-most hop is refused with 400 `ipaccess/invalid-client-address`. `ForwardedHeadersTomcatIT` covers this
   on a real Tomcat.
 - `educore.security.https.required` (`true` in `application-prod.yml`): every application request must be
-  secure (`requiresChannel().anyRequest().requiresSecure()`). A request that is not secure is answered **403
+  secure (`HttpsRequiredFilter`, first in the application filter chain). A request that is not secure is answered **403
   `request/https-required`** (problem+json), **not redirected**: a redirect would make API clients replay the
   method, body and `Authorization` header, and browsers never reach the API over plain HTTP because nginx
   already answers `301`. Secure responses carry HSTS. The management port is excluded.

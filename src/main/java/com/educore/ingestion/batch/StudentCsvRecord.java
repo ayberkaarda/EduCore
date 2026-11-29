@@ -4,7 +4,7 @@ import com.educore.common.validation.InputPatterns;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import org.springframework.batch.item.file.transform.FieldSet;
+import org.springframework.batch.infrastructure.item.file.transform.FieldSet;
 
 /**
  * One row of a student CSV ({@code FirstName,LastName,StudentNumber}). The rules match the admin API

@@ -4,17 +4,17 @@ import com.educore.entity.Account;
 import com.educore.entity.Role;
 import com.educore.repository.AccountRepository;
 import com.educore.support.AbstractIntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -67,10 +67,10 @@ class CreateStudentIT extends AbstractIntegrationTest {
         JsonNode body = json.readTree(responseText);
         long id = body.get("id").asLong();
         createdAccountIds.add(id);
-        String temporaryPassword = body.get("temporaryPassword").asText();
+        String temporaryPassword = body.get("temporaryPassword").asString();
         assertThat(temporaryPassword).hasSize(24);
-        assertThat(body.get("studentNumber").asText()).isEqualTo(studentNumber);
-        assertThat(body.get("role").asText()).isEqualTo("USER");
+        assertThat(body.get("studentNumber").asString()).isEqualTo(studentNumber);
+        assertThat(body.get("role").asString()).isEqualTo("USER");
         // Internal flags never leave the server; mustChangePassword is reported by the login response below.
         assertThat(body.has("deleted")).isFalse();
         assertThat(body.has("mustChangePassword")).isFalse();
@@ -89,7 +89,7 @@ class CreateStudentIT extends AbstractIntegrationTest {
         assertThat(listing).contains(studentNumber).doesNotContain(temporaryPassword)
                 .doesNotContain("temporaryPassword");
 
-        MvcResult studentLogin = login(body.get("username").asText(), temporaryPassword);
+        MvcResult studentLogin = login(body.get("username").asString(), temporaryPassword);
         assertThat(studentLogin.getResponse().getStatus()).isEqualTo(200);
         assertThat(json.readTree(studentLogin.getResponse().getContentAsString())
                 .get("user").get("mustChangePassword").asBoolean()).isTrue();
@@ -114,7 +114,7 @@ class CreateStudentIT extends AbstractIntegrationTest {
         assertThat(accountRepository.findById(victim.getId()).orElseThrow().getPassword()).isEqualTo(victimHash);
         Account stored = accountRepository.findById(id).orElseThrow();
         assertThat(passwordEncoder.matches(supplied, stored.getPassword())).isFalse();
-        assertThat(passwordEncoder.matches(body.get("temporaryPassword").asText(), stored.getPassword())).isTrue();
+        assertThat(passwordEncoder.matches(body.get("temporaryPassword").asString(), stored.getPassword())).isTrue();
     }
 
     @Test
@@ -153,7 +153,7 @@ class CreateStudentIT extends AbstractIntegrationTest {
     private String accessToken(Account account) throws Exception {
         MvcResult result = login(account.getUsername(), CALLER_PASSWORD);
         assertThat(result.getResponse().getStatus()).isEqualTo(200);
-        return json.readTree(result.getResponse().getContentAsString()).get("accessToken").asText();
+        return json.readTree(result.getResponse().getContentAsString()).get("accessToken").asString();
     }
 
     private MvcResult login(String username, String password) throws Exception {

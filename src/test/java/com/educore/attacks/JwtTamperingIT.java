@@ -3,15 +3,14 @@ package com.educore.attacks;
 import com.educore.authz.AuthzIntegrationSupport;
 import com.educore.entity.Account;
 import com.educore.entity.Role;
-import com.fasterxml.jackson.databind.JsonNode;
 import io.jsonwebtoken.JwtBuilder;
 import io.jsonwebtoken.Jwts;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
 
-import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
@@ -22,6 +21,7 @@ import java.util.Date;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
+import javax.crypto.spec.SecretKeySpec;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -81,7 +81,7 @@ class JwtTamperingIT extends AuthzIntegrationSupport {
         MvcResult result = callMeWith(rawToken);
         assertThat(result.getResponse().getStatus()).as(description).isEqualTo(401);
         assertThat(result.getResponse().getContentType()).as(description).startsWith("application/problem+json");
-        assertThat(body(result).get("code").asText()).as(description).isEqualTo("auth/unauthenticated");
+        assertThat(body(result).get("code").asString()).as(description).isEqualTo("auth/unauthenticated");
     }
 
     @Test
@@ -238,6 +238,6 @@ class JwtTamperingIT extends AuthzIntegrationSupport {
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)).andReturn();
         assertThat(blocked.getResponse().getStatus()).isEqualTo(403);
         JsonNode problem = body(blocked);
-        assertThat(problem.get("code").asText()).isEqualTo("account/pending-deletion");
+        assertThat(problem.get("code").asString()).isEqualTo("account/pending-deletion");
     }
 }

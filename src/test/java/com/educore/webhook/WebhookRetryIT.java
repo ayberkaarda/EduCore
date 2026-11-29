@@ -3,7 +3,6 @@ package com.educore.webhook;
 import com.educore.authz.AuthzIntegrationSupport;
 import com.educore.entity.Account;
 import com.educore.entity.Role;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -15,6 +14,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
+import tools.jackson.databind.JsonNode;
 
 import java.net.InetAddress;
 import java.nio.charset.StandardCharsets;
@@ -89,12 +89,12 @@ class WebhookRetryIT extends AuthzIntegrationSupport {
     private Subscription subscribe(Account admin, String path) throws Exception {
         JsonNode created = body(perform(admin, post("/api/v1/admin/webhooks"),
                 map("url", server.url(path), "events", List.of("course.updated"))));
-        return new Subscription(created.get("webhook").get("id").asLong(), created.get("secret").asText());
+        return new Subscription(created.get("webhook").get("id").asLong(), created.get("secret").asString());
     }
 
     private UUID sendTest(Account admin, Subscription subscription) throws Exception {
         return UUID.fromString(body(perform(admin, post("/api/v1/admin/webhooks/" + subscription.id() + "/test"), null))
-                .get("deliveryId").asText());
+                .get("deliveryId").asString());
     }
 
     private Map<String, Object> delivery(UUID id) {
@@ -153,8 +153,8 @@ class WebhookRetryIT extends AuthzIntegrationSupport {
                     request.headers().get("X-EduCore-Signature"), Instant.now(), WebhookSigner.DEFAULT_TOLERANCE))
                     .isTrue();
             JsonNode envelope = readJson(request.body());
-            assertThat(envelope.get("id").asText()).isEqualTo(id.toString());
-            assertThat(envelope.get("event").asText()).isEqualTo("webhook.test");
+            assertThat(envelope.get("id").asString()).isEqualTo(id.toString());
+            assertThat(envelope.get("event").asString()).isEqualTo("webhook.test");
             assertThat(envelope.get("data").get("webhookId").asLong()).isEqualTo(subscription.id());
         });
     }
@@ -219,7 +219,7 @@ class WebhookRetryIT extends AuthzIntegrationSupport {
         assertThat(delivery(id).get("status")).isEqualTo("DELIVERED");
         JsonNode envelope = readJson(server.received().get(0).body());
         assertThat(envelope.get("data").get("courseId").asLong()).isEqualTo(course.getId());
-        assertThat(envelope.get("data").get("action").asText()).isEqualTo("UPDATED");
+        assertThat(envelope.get("data").get("action").asString()).isEqualTo("UPDATED");
     }
 
     private JsonNode readJson(byte[] body) throws Exception {

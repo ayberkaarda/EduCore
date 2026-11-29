@@ -3,7 +3,6 @@ package com.educore.security;
 import com.educore.ipaccess.IpDenyRuleCache;
 import com.educore.ipaccess.Ipv4;
 import com.educore.support.AbstractIntegrationTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -13,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
+import tools.jackson.databind.ObjectMapper;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -56,7 +56,7 @@ class ForwardedHeadersTomcatIT extends AbstractIntegrationTest {
     }
 
     static String code(HttpResponse<String> response) throws Exception {
-        return JSON.readTree(response.body()).get("code").asText();
+        return JSON.readTree(response.body()).get("code").asString();
     }
 
     /** 127.0.0.1 (the test client) acts as the trusted reverse proxy. */

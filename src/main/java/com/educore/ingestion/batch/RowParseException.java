@@ -1,8 +1,8 @@
 package com.educore.ingestion.batch;
 
 import com.educore.ingestion.PiiMasker;
-import org.springframework.batch.item.file.FlatFileParseException;
-import org.springframework.batch.item.file.transform.IncorrectTokenCountException;
+import org.springframework.batch.infrastructure.item.file.FlatFileParseException;
+import org.springframework.batch.infrastructure.item.file.transform.IncorrectTokenCountException;
 
 /**
  * Replaces the reader's {@link FlatFileParseException} (whose message, input and cause quote the raw CSV

@@ -53,6 +53,7 @@ file maps each id to its record.
 | D-NEW-91 | Erasure ledger replayed after every restore | [ADR 0037](adr/0037-erasure-ledger-replayed-after-restore.md) |
 | D-NEW-92 | Least-privilege database runtime role | [ADR 0038](adr/0038-least-privilege-database-runtime-role.md) |
 | D-NEW-93 | Ingestion lease fencing, webhook DNS deadline, edge logs without query strings | [ADR 0039](adr/0039-ingestion-lease-fencing-dns-deadline-and-edge-logs.md) |
+| D-NEW-94 | Dependency baseline: Spring Boot 4.1 | [ADR 0040](adr/0040-dependency-baseline-spring-boot-4-1.md) |
 
 A new decision gets the next free ADR number in [`docs/adr/`](adr/README.md) and, if it needs a short id, a row
 here.

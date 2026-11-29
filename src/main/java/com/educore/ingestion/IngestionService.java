@@ -5,22 +5,23 @@ import com.educore.entity.JobLogStatus;
 import com.educore.ingestion.batch.ImportJobConfig;
 import com.educore.webhook.WebhookEvent;
 import com.educore.webhook.WebhookPublisher;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.JobParameters;
-import org.springframework.batch.core.JobParametersBuilder;
-import org.springframework.batch.core.StepExecution;
-import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
+import org.springframework.batch.core.launch.JobOperator;
+import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.core.step.skip.SkipLimitExceededException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.integration.file.filters.FileSystemPersistentAcceptOnceFileListFilter;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -56,14 +57,15 @@ import java.util.UUID;
 public class IngestionService {
 
     private static final Logger log = LoggerFactory.getLogger(IngestionService.class);
-    private static final ObjectMapper REPORT_JSON = new ObjectMapper().findAndRegisterModules()
+    private static final JsonMapper REPORT_JSON = JsonMapper.builder().findAndAddModules()
             .enable(SerializationFeature.INDENT_OUTPUT)
-            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+            .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+            .build();
 
     private final IngestionDirectories directories;
     private final CsvPreLaunchValidator validator;
     private final IngestionLedger ledger;
-    private final JobLauncher jobLauncher;
+    private final JobOperator jobOperator;
     private final Map<CsvKind, Job> jobs;
     private final WebhookPublisher webhooks;
     private final IngestionInstance instance;
@@ -72,7 +74,7 @@ public class IngestionService {
     private final boolean deleteProcessed;
 
     public IngestionService(IngestionDirectories directories, CsvPreLaunchValidator validator, IngestionLedger ledger,
-                            JobLauncher jobLauncher,
+                            JobOperator jobOperator,
                             @Qualifier(ImportJobConfig.STUDENT_JOB) Job importStudentJob,
                             @Qualifier(ImportJobConfig.COURSE_JOB) Job importCourseJob,
                             WebhookPublisher webhooks, IngestionInstance instance,
@@ -83,7 +85,7 @@ public class IngestionService {
         this.directories = directories;
         this.validator = validator;
         this.ledger = ledger;
-        this.jobLauncher = jobLauncher;
+        this.jobOperator = jobOperator;
         this.jobs = Map.of(CsvKind.STUDENTS, importStudentJob, CsvKind.COURSES, importCourseJob);
         this.webhooks = webhooks;
         this.clock = clock;
@@ -164,7 +166,7 @@ public class IngestionService {
                 .toJobParameters();
         JobExecution execution;
         try {
-            execution = jobLauncher.run(jobs.get(kind), parameters);
+            execution = jobOperator.start(jobs.get(kind), parameters);
         } catch (Exception e) {
             log.error("Import job could not be launched jobLogId={} error={}", jobLogId, e.getClass().getName());
             return ImportOutcome.rejected(IngestionReason.JOB_FAILED, kind);

@@ -17,8 +17,9 @@ public class PiiMaskingJsonCustomizer implements StructuredLoggingJsonMembersCus
 
     @Override
     public void customize(JsonWriter.Members<Object> members) {
+        // Array elements (for example ECS tags) have a path without a name; they are masked like any other value.
         JsonWriter.ValueProcessor<String> masking = (path, value) ->
-                path != null && UNMASKED.contains(path.name()) ? value : PiiMasking.mask(value);
+                path != null && path.name() != null && UNMASKED.contains(path.name()) ? value : PiiMasking.mask(value);
         members.applyingValueProcessor(masking.whenInstanceOf(String.class));
     }
 }

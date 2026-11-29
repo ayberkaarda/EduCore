@@ -59,7 +59,7 @@ public class RequestBodyLimitFilter extends OncePerRequestFilter {
             return;
         }
         if (request.getContentLengthLong() > limit) {
-            writer.write(request, response, HttpStatus.PAYLOAD_TOO_LARGE);
+            writer.write(request, response, HttpStatus.CONTENT_TOO_LARGE);
             return;
         }
         chain.doFilter(new LimitedRequest(request, limit), response);

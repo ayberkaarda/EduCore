@@ -20,7 +20,7 @@ class Ipv6PolicyIT extends AuthzIntegrationSupport {
     void nativeIpv6IsRefusedMappedIpv4IsNot() throws Exception {
         MvcResult ipv6 = request("2001:db8::6");
         assertThat(ipv6.getResponse().getStatus()).isEqualTo(403);
-        assertThat(body(ipv6).get("code").asText()).isEqualTo("ipaccess/ipv6-unsupported");
+        assertThat(body(ipv6).get("code").asString()).isEqualTo("ipaccess/ipv6-unsupported");
 
         assertThat(request("::ffff:203.0.113.66").getResponse().getStatus()).isEqualTo(200);
         assertThat(request("203.0.113.66").getResponse().getStatus()).isEqualTo(200);

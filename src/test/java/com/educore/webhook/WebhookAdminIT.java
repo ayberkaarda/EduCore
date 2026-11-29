@@ -3,11 +3,11 @@ package com.educore.webhook;
 import com.educore.authz.AuthzIntegrationSupport;
 import com.educore.entity.Account;
 import com.educore.entity.Role;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
 
 import java.util.List;
 import java.util.Map;
@@ -54,10 +54,10 @@ class WebhookAdminIT extends AuthzIntegrationSupport {
 
         JsonNode created = create(admin, List.of("course.updated", "course.updated", "import.failed"));
         long id = created.get("webhook").get("id").asLong();
-        String secret = created.get("secret").asText();
+        String secret = created.get("secret").asString();
 
         assertThat(secret).matches("whsec_[0-9a-f]{64}");
-        assertThat(created.get("webhook").get("events")).extracting(JsonNode::asText)
+        assertThat(created.get("webhook").get("events")).extracting(JsonNode::asString)
                 .containsExactly("course.updated", "import.failed");
         assertThat(created.get("webhook").get("active").asBoolean()).isTrue();
         String stored = jdbc.queryForObject("SELECT secret_encrypted FROM webhook_subscription WHERE id = ?",
@@ -81,12 +81,12 @@ class WebhookAdminIT extends AuthzIntegrationSupport {
             MvcResult result = perform(admin, post("/api/v1/admin/webhooks"), map("url", url,
                     "events", List.of("course.updated")));
             assertThat(result.getResponse().getStatus()).as(url).isEqualTo(400);
-            assertThat(body(result).get("code").asText()).as(url).isEqualTo("webhook/invalid-url");
+            assertThat(body(result).get("code").asString()).as(url).isEqualTo("webhook/invalid-url");
         }
         MvcResult unknownEvent = perform(admin, post("/api/v1/admin/webhooks"),
                 map("url", URL + "x", "events", List.of("account.created")));
         assertThat(unknownEvent.getResponse().getStatus()).isEqualTo(400);
-        assertThat(body(unknownEvent).get("code").asText()).isEqualTo("request/invalid");
+        assertThat(body(unknownEvent).get("code").asString()).isEqualTo("request/invalid");
         MvcResult noEvents = perform(admin, post("/api/v1/admin/webhooks"), map("url", URL + "x", "events", List.of()));
         assertThat(noEvents.getResponse().getStatus()).isEqualTo(400);
         MvcResult testEventNotSubscribable = perform(admin, post("/api/v1/admin/webhooks"),
@@ -101,13 +101,13 @@ class WebhookAdminIT extends AuthzIntegrationSupport {
 
         JsonNode updated = body(perform(admin, put("/api/v1/admin/webhooks/" + id),
                 map("url", URL + "changed", "events", List.of("account.deleted"), "active", false)));
-        assertThat(updated.get("url").asText()).isEqualTo(URL + "changed");
+        assertThat(updated.get("url").asString()).isEqualTo(URL + "changed");
         assertThat(updated.get("active").asBoolean()).isFalse();
         assertThat(perform(admin, delete("/api/v1/admin/webhooks/" + id), null).getResponse().getStatus())
                 .isEqualTo(204);
         MvcResult missing = perform(admin, get("/api/v1/admin/webhooks/" + id), null);
         assertThat(missing.getResponse().getStatus()).isEqualTo(404);
-        assertThat(body(missing).get("code").asText()).isEqualTo("webhook/not-found");
+        assertThat(body(missing).get("code").asString()).isEqualTo("webhook/not-found");
     }
 
     @Test
@@ -141,8 +141,8 @@ class WebhookAdminIT extends AuthzIntegrationSupport {
         assertThat(test.getResponse().getStatus()).isEqualTo(202);
         JsonNode deliveries = body(perform(admin, get("/api/v1/admin/webhooks/" + accounts + "/deliveries"), null));
         assertThat(deliveries.get("totalElements").asInt()).isEqualTo(2);
-        assertThat(deliveries.get("content").get(0).get("event").asText()).isEqualTo("webhook.test");
-        assertThat(deliveries.get("content").get(0).get("status").asText()).isEqualTo("PENDING");
+        assertThat(deliveries.get("content").get(0).get("event").asString()).isEqualTo("webhook.test");
+        assertThat(deliveries.get("content").get(0).get("status").asString()).isEqualTo("PENDING");
     }
 
     @Test
@@ -151,7 +151,7 @@ class WebhookAdminIT extends AuthzIntegrationSupport {
         long id = create(admin, List.of("course.updated")).get("webhook").get("id").asLong();
         jdbc.update("UPDATE webhook_delivery SET status = 'FAILED' WHERE status = 'PENDING'");
         UUID delivery = UUID.fromString(body(perform(admin, post("/api/v1/admin/webhooks/" + id + "/test"), null))
-                .get("deliveryId").asText());
+                .get("deliveryId").asString());
 
         WebhookDispatcher.Claim first = dispatcher.claimNext().orElseThrow();
         assertThat(first.id()).isEqualTo(delivery);
@@ -183,7 +183,7 @@ class WebhookAdminIT extends AuthzIntegrationSupport {
         }
         MvcResult throttled = perform(admin, post("/api/v1/admin/webhooks/" + id + "/test"), null);
         assertThat(throttled.getResponse().getStatus()).isEqualTo(429);
-        assertThat(body(throttled).get("code").asText()).isEqualTo("webhook/too-many-test-events");
+        assertThat(body(throttled).get("code").asString()).isEqualTo("webhook/too-many-test-events");
         assertThat(Long.parseLong(throttled.getResponse().getHeader("Retry-After"))).isPositive();
 
         jdbc.update("INSERT INTO webhook_delivery (id, subscription_id, event, payload, attempt, status, "
@@ -197,7 +197,7 @@ class WebhookAdminIT extends AuthzIntegrationSupport {
         assertThat(read.get("droppedEvents").asLong()).isEqualTo(2);
         MvcResult full = perform(account(Role.ADMIN), post("/api/v1/admin/webhooks/" + id + "/test"), null);
         assertThat(full.getResponse().getStatus()).isEqualTo(409);
-        assertThat(body(full).get("code").asText()).isEqualTo("webhook/queue-full");
+        assertThat(body(full).get("code").asString()).isEqualTo("webhook/queue-full");
 
         Integer existing = jdbc.queryForObject("SELECT count(*) FROM webhook_subscription", Integer.class);
         for (int i = existing; i < 20; i++) {
@@ -206,7 +206,7 @@ class WebhookAdminIT extends AuthzIntegrationSupport {
         MvcResult tooMany = perform(admin, post("/api/v1/admin/webhooks"),
                 map("url", URL + UUID.randomUUID(), "events", List.of("import.failed")));
         assertThat(tooMany.getResponse().getStatus()).isEqualTo(409);
-        assertThat(body(tooMany).get("code").asText()).isEqualTo("webhook/limit-reached");
+        assertThat(body(tooMany).get("code").asString()).isEqualTo("webhook/limit-reached");
     }
 
     @Test

@@ -1,13 +1,13 @@
 package com.educore.ipaccess;
 
 import com.educore.authz.AuthzIntegrationSupport;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -76,7 +76,7 @@ class AutoDenyIT extends AuthzIntegrationSupport {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("username", "x", "password", "y")))).andReturn();
         assertThat(denied.getResponse().getStatus()).isEqualTo(403);
-        assertThat(body(denied).get("code").asText()).isEqualTo("ipaccess/denied");
+        assertThat(body(denied).get("code").asString()).isEqualTo("ipaccess/denied");
         assertThat(publicRequest(ATTACKER)).as("AUTO rules only block the login").isEqualTo(200);
         assertThat(mockMvc.perform(get("/api/v1/me").with(from(ATTACKER))).andReturn().getResponse().getStatus())
                 .as("an existing session would still work; without a token the API answers 401, not 403")
@@ -96,9 +96,9 @@ class AutoDenyIT extends AuthzIntegrationSupport {
 
         JsonNode details = json.readTree(jdbc.queryForObject("SELECT details::text FROM security_event "
                 + "WHERE type = 'IP_RULE_CHANGED' AND ip = ? ORDER BY id DESC LIMIT 1", String.class, ATTACKER));
-        assertThat(details.get("action").asText()).isEqualTo("AUTO_CREATED");
+        assertThat(details.get("action").asString()).isEqualTo("AUTO_CREATED");
         assertThat(details.get("ipRuleId").asLong()).isEqualTo(((Number) rule.get("id")).longValue());
-        assertThat(details.get("source").asText()).isEqualTo("AUTO");
+        assertThat(details.get("source").asString()).isEqualTo("AUTO");
     }
 
     /** Concurrent triggers for one address (threads or instances) leave exactly one AUTO row (V13 index). */
@@ -157,16 +157,16 @@ class AutoDenyIT extends AuthzIntegrationSupport {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("username", "x", "password", "y")))).andReturn();
         assertThat(denied.getResponse().getStatus()).isEqualTo(403);
-        assertThat(body(denied).get("code").asText()).isEqualTo("ipaccess/denied");
+        assertThat(body(denied).get("code").asString()).isEqualTo("ipaccess/denied");
         assertThat(publicRequest(prefix + "::77")).as("AUTO denials only block the login").isEqualTo(200);
         assertThat(failedLogin("2001:db8:ae::1")).as("another /64").isEqualTo(401);
 
         String network = ClientAddress.clientKey(prefix + "::1");
         JsonNode details = json.readTree(jdbc.queryForObject("SELECT details::text FROM security_event "
                 + "WHERE type = 'IP_RULE_CHANGED' AND ip = ? ORDER BY id DESC LIMIT 1", String.class, network));
-        assertThat(details.get("action").asText()).isEqualTo("AUTO_CREATED");
-        assertThat(details.get("kind").asText()).isEqualTo("IPV6_NETWORK");
-        assertThat(details.get("source").asText()).isEqualTo("AUTO");
+        assertThat(details.get("action").asString()).isEqualTo("AUTO_CREATED");
+        assertThat(details.get("kind").asString()).isEqualTo("IPV6_NETWORK");
+        assertThat(details.get("source").asString()).isEqualTo("AUTO");
         assertThat(details.has("ipRuleId")).isFalse();
         assertThat(autoDeny.isLoginDenied(ClientAddress.parse(prefix + ":1:2:3:4"))).isTrue();
         assertThat(autoDeny.isLoginDenied(ClientAddress.parse(ATTACKER))).as("IPv4 uses persisted rules").isFalse();

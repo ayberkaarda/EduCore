@@ -27,7 +27,7 @@ class SoftDeletedAccountIT extends AuthIntegrationSupport {
         assertThat(deleted.getResponse().getStatus()).isEqualTo(401);
         assertThat(deleted.getResponse().getContentAsString())
                 .isEqualTo(wrongPassword.getResponse().getContentAsString());
-        assertThat(body(deleted).get("type").asText()).isEqualTo("/problems/auth/invalid-credentials");
+        assertThat(body(deleted).get("type").asString()).isEqualTo("/problems/auth/invalid-credentials");
         assertThat(deleted.getResponse().getHeaders("Set-Cookie")).isEmpty();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM refresh_token WHERE account_id = ?", Long.class,
                 account.getId())).isZero();

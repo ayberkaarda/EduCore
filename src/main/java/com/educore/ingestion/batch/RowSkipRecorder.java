@@ -3,10 +3,10 @@ package com.educore.ingestion.batch;
 import com.educore.ingestion.IngestionLedger;
 import com.educore.ingestion.JobLogEntry;
 import com.educore.ingestion.PiiMasker;
-import org.springframework.batch.core.SkipListener;
-import org.springframework.batch.item.file.FlatFileParseException;
-import org.springframework.batch.item.file.transform.IncorrectTokenCountException;
-import org.springframework.batch.item.validator.ValidationException;
+import org.springframework.batch.core.listener.SkipListener;
+import org.springframework.batch.infrastructure.item.file.FlatFileParseException;
+import org.springframework.batch.infrastructure.item.file.transform.IncorrectTokenCountException;
+import org.springframework.batch.infrastructure.item.validator.ValidationException;
 import org.springframework.dao.DataIntegrityViolationException;
 
 /**

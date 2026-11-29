@@ -45,7 +45,7 @@ class LastAdminGuardIT extends AuthzIntegrationSupport {
         MvcResult result = perform(admin, delete("/api/v1/admin/accounts/" + admin.getId()), null);
 
         assertThat(result.getResponse().getStatus()).isEqualTo(409);
-        assertThat(body(result).get("type").asText()).endsWith("/account/self-delete");
+        assertThat(body(result).get("type").asString()).endsWith("/account/self-delete");
         assertThat(accountRepository.findById(admin.getId()).orElseThrow().getStatus()).isEqualTo(AccountStatus.ACTIVE);
     }
 

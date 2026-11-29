@@ -25,7 +25,7 @@ class WeatherRateLimitIT extends AuthzIntegrationSupport {
         MvcResult limited = perform(user, get("/api/v1/weather"), null);
 
         assertThat(limited.getResponse().getStatus()).isEqualTo(429);
-        assertThat(body(limited).get("code").asText()).isEqualTo("weather/too-many-requests");
+        assertThat(body(limited).get("code").asString()).isEqualTo("weather/too-many-requests");
         assertThat(Long.parseLong(limited.getResponse().getHeader("Retry-After"))).isBetween(1L, 60L);
         assertThat(perform(other, get("/api/v1/weather"), null).getResponse().getStatus()).isEqualTo(200);
     }

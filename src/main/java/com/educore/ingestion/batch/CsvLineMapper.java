@@ -1,8 +1,8 @@
 package com.educore.ingestion.batch;
 
-import org.springframework.batch.item.file.LineMapper;
-import org.springframework.batch.item.file.transform.DelimitedLineTokenizer;
-import org.springframework.batch.item.file.transform.FieldSet;
+import org.springframework.batch.infrastructure.item.file.LineMapper;
+import org.springframework.batch.infrastructure.item.file.transform.DelimitedLineTokenizer;
+import org.springframework.batch.infrastructure.item.file.transform.FieldSet;
 
 /**
  * Maps one CSV record to a {@link CsvRow} with a strict {@link DelimitedLineTokenizer} (comma, double-quote

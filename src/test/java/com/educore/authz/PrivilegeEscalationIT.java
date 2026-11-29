@@ -56,7 +56,7 @@ class PrivilegeEscalationIT extends AuthzIntegrationSupport {
                 map("firstName", "Still", "lastName", "User", "role", "ADMIN"));
 
         assertThat(result.getResponse().getStatus()).isEqualTo(200);
-        assertThat(body(result).get("role").asText()).isEqualTo("USER");
+        assertThat(body(result).get("role").asString()).isEqualTo("USER");
         assertThat(roleOf(user)).isEqualTo(Role.USER);
     }
 
@@ -94,7 +94,7 @@ class PrivilegeEscalationIT extends AuthzIntegrationSupport {
                 map("role", "USER"));
 
         assertThat(result.getResponse().getStatus()).isEqualTo(409);
-        assertThat(body(result).get("type").asText()).endsWith("/account/self-role-change");
+        assertThat(body(result).get("type").asString()).endsWith("/account/self-role-change");
         assertThat(roleOf(admin)).isEqualTo(Role.ADMIN);
     }
 

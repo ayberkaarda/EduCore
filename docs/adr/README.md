@@ -22,7 +22,7 @@ decision gets the next free number; a replaced decision keeps its file and chang
 | [0009](0009-split-ip-allow-list-and-deny-rules.md) | Split the student IP allow-list from request-level IP deny rules | Accepted | D-09 |
 | [0010](0010-package-rename-com-educore.md) | Package root `com.educore`, artifact `educore`, main class `EduCoreApplication` | Accepted | D-10 |
 | [0011](0011-brand-identity-and-theme-persistence.md) | Apply the brand identity early and persist only the theme choice in `localStorage` | Accepted | D-NEW-01, D-NEW-03 |
-| [0012](0012-dependency-baseline-spring-boot-3-5.md) | Dependency baseline: Spring Boot 3.5 and matching libraries | Accepted | D-NEW-04 |
+| [0012](0012-dependency-baseline-spring-boot-3-5.md) | Dependency baseline: Spring Boot 3.5 and matching libraries | Superseded by [0040](0040-dependency-baseline-spring-boot-4-1.md) | D-NEW-04 |
 | [0013](0013-flyway-adoption-and-dev-seed.md) | Flyway adoption of legacy databases and a repeatable dev seed | Accepted | D-NEW-05 |
 | [0014](0014-prod-startup-guard.md) | Fail fast on missing production variables with an `EnvironmentPostProcessor` | Accepted | D-NEW-06 |
 | [0015](0015-role-based-route-layout.md) | One URL prefix per role | Accepted | D-NEW-07 |
@@ -50,6 +50,7 @@ decision gets the next free number; a replaced decision keeps its file and chang
 | [0037](0037-erasure-ledger-replayed-after-restore.md) | An erasure ledger replayed after every restore | Accepted | D-NEW-91 |
 | [0038](0038-least-privilege-database-runtime-role.md) | A least-privilege database role for the application | Accepted | D-NEW-92 |
 | [0039](0039-ingestion-lease-fencing-dns-deadline-and-edge-logs.md) | Lease fencing for ingestion, webhook DNS inside the deadline, and edge logs without query strings | Accepted | D-NEW-93 |
+| [0040](0040-dependency-baseline-spring-boot-4-1.md) | Dependency baseline: Spring Boot 4.1 and matching libraries | Accepted | D-NEW-94 |
 
 Not recorded as an ADR: D-NEW-02 (development workflow and commit procedure), which is a process agreement
 rather than an architectural decision.

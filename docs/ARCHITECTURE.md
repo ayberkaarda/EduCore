@@ -1,6 +1,6 @@
 # EduCore Architecture
 
-This document describes the system as it is implemented in this repository: a Spring Boot 3.5 / Java 25
+This document describes the system as it is implemented in this repository: a Spring Boot 4.1 / Java 25
 backend (`src/main/java/com/educore`), a React Router 8 frontend (`frontend/`), PostgreSQL 15, and the Docker
 Compose deployment (`docker-compose*.yml`, `infra/`). The reasons behind the main choices are recorded as
 Architecture Decision Records in [`docs/adr/`](adr/README.md).
@@ -343,8 +343,9 @@ Notes:
 - `catalog_revision` holds exactly one row (`id = 1`).
 - Framework tables: Spring Batch metadata `BATCH_JOB_INSTANCE`, `BATCH_JOB_EXECUTION`,
   `BATCH_JOB_EXECUTION_PARAMS`, `BATCH_JOB_EXECUTION_CONTEXT`, `BATCH_STEP_EXECUTION`,
-  `BATCH_STEP_EXECUTION_CONTEXT` (`V2`), and Spring Integration's `INT_METADATA_STORE` (`V30`) for the inbox
-  accept-once state. `imported_file.job_execution_id` refers to a Batch job execution without a foreign key.
+  `BATCH_STEP_EXECUTION_CONTEXT` (`V2`; `V43` renames the job instance sequence for Spring Batch 6), and
+  Spring Integration's `INT_METADATA_STORE` (`V30`) for the inbox accept-once state.
+  `imported_file.job_execution_id` refers to a Batch job execution without a foreign key.
 
 ## 4. Ingestion pipeline
 

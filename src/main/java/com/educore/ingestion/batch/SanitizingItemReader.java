@@ -1,9 +1,9 @@
 package com.educore.ingestion.batch;
 
-import org.springframework.batch.item.ExecutionContext;
-import org.springframework.batch.item.ItemStreamReader;
-import org.springframework.batch.item.file.FlatFileParseException;
-import org.springframework.batch.item.support.SynchronizedItemStreamReader;
+import org.springframework.batch.infrastructure.item.ExecutionContext;
+import org.springframework.batch.infrastructure.item.ItemStreamReader;
+import org.springframework.batch.infrastructure.item.file.FlatFileParseException;
+import org.springframework.batch.infrastructure.item.support.SynchronizedItemStreamReader;
 
 /**
  * The step's reader: a {@link SynchronizedItemStreamReader} (thread-safe for the multi-threaded step) whose

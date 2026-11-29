@@ -95,7 +95,7 @@ class PrivilegeEscalationIT extends AuthzIntegrationSupport {
                         "mustChangePassword", false));
 
         assertThat(result.getResponse().getStatus()).isEqualTo(200);
-        assertThat(body(result).get("role").asText()).isEqualTo("USER");
+        assertThat(body(result).get("role").asString()).isEqualTo("USER");
         assertThat(roleOf(attacker)).isEqualTo(Role.USER);
     }
 

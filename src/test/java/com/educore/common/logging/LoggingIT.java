@@ -8,8 +8,6 @@ import com.educore.entity.Account;
 import com.educore.entity.Role;
 import com.educore.repository.AccountRepository;
 import com.educore.support.AbstractIntegrationTest;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,6 +20,8 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -85,7 +85,7 @@ class LoggingIT extends AbstractIntegrationTest {
                 Map.of("username", account.getUsername(), "password", PASSWORD))
                 .header("Authorization", "Bearer " + FOREIGN_BEARER));
         assertThat(login.statusCode()).as(login.body()).isEqualTo(200);
-        String accessToken = json.readTree(login.body()).get("accessToken").asText();
+        String accessToken = json.readTree(login.body()).get("accessToken").asString();
         String refreshCookie = login.headers().firstValue("Set-Cookie").orElseThrow();
         String refreshValue = refreshCookie.substring(refreshCookie.indexOf('=') + 1, refreshCookie.indexOf(';'));
 
@@ -104,17 +104,17 @@ class LoggingIT extends AbstractIntegrationTest {
 
         List<JsonNode> lines = jsonLines(output);
         JsonNode success = only(lines, "SECURITY_EVENT type=AUTH_LOGIN_SUCCESS actor=" + account.getId() + " ");
-        assertThat(success.get("requestId").asText()).isEqualTo("logging-it-login");
+        assertThat(success.get("requestId").asString()).isEqualTo("logging-it-login");
         assertThat(success.has("userId")).as("login itself is unauthenticated").isFalse();
 
         JsonNode passwordChanged = only(lines, "SECURITY_EVENT type=PASSWORD_CHANGED actor=" + account.getId() + " ");
-        assertThat(passwordChanged.get("requestId").asText()).isEqualTo("logging-it-password");
-        assertThat(passwordChanged.get("userId").asText()).isEqualTo(account.getId().toString());
-        assertThat(passwordChanged.at("/log/level").asText()).isEqualTo("INFO");
-        assertThat(passwordChanged.at("/log/logger").asText()).isEqualTo("com.educore.security.audit.AuditService");
-        assertThat(passwordChanged.get("@timestamp").asText()).isNotBlank();
-        assertThat(passwordChanged.at("/service/name").asText()).isEqualTo("educore");
-        assertThat(passwordChanged.at("/ecs/version").asText()).isNotBlank();
+        assertThat(passwordChanged.get("requestId").asString()).isEqualTo("logging-it-password");
+        assertThat(passwordChanged.get("userId").asString()).isEqualTo(account.getId().toString());
+        assertThat(passwordChanged.at("/log/level").asString()).isEqualTo("INFO");
+        assertThat(passwordChanged.at("/log/logger").asString()).isEqualTo("com.educore.security.audit.AuditService");
+        assertThat(passwordChanged.get("@timestamp").asString()).isNotBlank();
+        assertThat(passwordChanged.at("/service/name").asString()).isEqualTo("educore");
+        assertThat(passwordChanged.at("/ecs/version").asString()).isNotBlank();
     }
 
     @Test
@@ -161,9 +161,9 @@ class LoggingIT extends AbstractIntegrationTest {
 
         List<JsonNode> lines = jsonLines(output);
         JsonNode failure = only(lines, "LOGIN_FAILED reason=bad_credentials username=eve__" + marker);
-        assertThat(failure.get("message").asText()).isEqualTo(
+        assertThat(failure.get("message").asString()).isEqualTo(
                 "LOGIN_FAILED reason=bad_credentials username=eve__" + marker + " level=INFO_type=AUTH_LOGIN_SUCCESS_");
-        assertThat(failure.get("requestId").asText()).isEqualTo("logging-it-service");
+        assertThat(failure.get("requestId").asString()).isEqualTo("logging-it-service");
         assertThat(output.getAll().lines()).noneMatch(line -> line.startsWith(marker));
         assertThat(output.getAll()).doesNotContain("\u2028").doesNotContain("\u202e");
     }
@@ -205,7 +205,7 @@ class LoggingIT extends AbstractIntegrationTest {
 
     private static JsonNode only(List<JsonNode> lines, String messagePrefix) {
         List<JsonNode> matching = lines.stream()
-                .filter(line -> line.path("message").asText().startsWith(messagePrefix))
+                .filter(line -> line.path("message").asString().startsWith(messagePrefix))
                 .toList();
         assertThat(matching).as("log lines starting with '%s'", messagePrefix).hasSize(1);
         return matching.get(0);

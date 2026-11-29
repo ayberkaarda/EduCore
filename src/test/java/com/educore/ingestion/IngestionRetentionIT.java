@@ -4,7 +4,6 @@ import com.educore.entity.JobLog;
 import com.educore.entity.JobLogStatus;
 import com.educore.lifecycle.AccountPurger;
 import com.educore.lifecycle.ErasureLedger;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +14,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.JsonNode;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -96,8 +96,8 @@ class IngestionRetentionIT extends IngestionIntegrationSupport {
         assertThat(kept).hasSize(2);
         Path report = kept.stream().filter(path -> path.toString().endsWith(".report.json")).findFirst().orElseThrow();
         JsonNode json = this.json.readTree(Files.readString(report, StandardCharsets.UTF_8));
-        assertThat(json.get("status").asText()).isEqualTo("PARTIAL");
-        assertThat(json.get("entries").get(0).get("reason").asText()).isEqualTo("DUPLICATE_IN_FILE");
+        assertThat(json.get("status").asString()).isEqualTo("PARTIAL");
+        assertThat(json.get("entries").get(0).get("reason").asString()).isEqualTo("DUPLICATE_IN_FILE");
         assertThat(Files.readString(report, StandardCharsets.UTF_8)).doesNotContain(repeated).doesNotContain("Yılmaz");
 
         retention.cleanup();

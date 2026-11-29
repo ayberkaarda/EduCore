@@ -4,9 +4,9 @@ import com.educore.entity.Account;
 import com.educore.entity.JobLog;
 import com.educore.entity.JobLogStatus;
 import com.educore.entity.Role;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -42,7 +42,7 @@ class JobLogApiIT extends IngestionIntegrationSupport {
 
         JsonNode newestFirst = body(perform(admin, get("/api/v1/admin/job-logs").param("file", token), null));
         assertThat(newestFirst.get("content").get(0).get("id").asLong()).isEqualTo(failed.getId());
-        assertThat(newestFirst.get("content").get(0).get("reason").asText()).isEqualTo("INVALID_HEADER");
+        assertThat(newestFirst.get("content").get(0).get("reason").asString()).isEqualTo("INVALID_HEADER");
 
         String future = Instant.now().plus(1, ChronoUnit.HOURS).toString();
         assertThat(body(perform(admin, get("/api/v1/admin/job-logs").param("file", token).param("from", future), null))
@@ -53,8 +53,8 @@ class JobLogApiIT extends IngestionIntegrationSupport {
 
         JsonNode entries = body(perform(admin, get("/api/v1/admin/job-logs/" + partial.getId() + "/entries"), null));
         assertThat(entries.get("content")).singleElement().satisfies(entry -> {
-            assertThat(entry.get("reason").asText()).isEqualTo("DUPLICATE_IN_FILE");
-            assertThat(entry.get("rawMasked").asText()).doesNotContain(dup);
+            assertThat(entry.get("reason").asString()).isEqualTo("DUPLICATE_IN_FILE");
+            assertThat(entry.get("rawMasked").asString()).doesNotContain(dup);
         });
     }
 
@@ -72,13 +72,13 @@ class JobLogApiIT extends IngestionIntegrationSupport {
         MvcResult reversed = perform(admin, get("/api/v1/admin/job-logs").param("from", "2026-10-02T00:00:00Z")
                 .param("to", "2026-10-01T00:00:00Z"), null);
         assertProblem(reversed, 400, "request/invalid");
-        assertThat(body(reversed).get("errors").get(0).get("field").asText()).isEqualTo("from");
+        assertThat(body(reversed).get("errors").get(0).get("field").asString()).isEqualTo("from");
         assertProblem(perform(admin, get("/api/v1/admin/job-logs/999999999/entries"), null), 404, "job-log/not-found");
         assertProblem(perform(admin, get("/api/v1/admin/job-logs/0/entries"), null), 400, "request/invalid");
     }
 
     private void assertProblem(MvcResult result, int status, String code) throws Exception {
         assertThat(result.getResponse().getStatus()).as(result.getResponse().getContentAsString()).isEqualTo(status);
-        assertThat(body(result).get("code").asText()).isEqualTo(code);
+        assertThat(body(result).get("code").asString()).isEqualTo(code);
     }
 }

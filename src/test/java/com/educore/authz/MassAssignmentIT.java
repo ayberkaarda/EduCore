@@ -3,11 +3,11 @@ package com.educore.authz;
 import com.educore.entity.Account;
 import com.educore.entity.AccountStatus;
 import com.educore.entity.Course;
-import com.educore.ipaccess.IpAllocationRange;
 import com.educore.entity.Role;
-import com.fasterxml.jackson.databind.JsonNode;
+import com.educore.ipaccess.IpAllocationRange;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -32,7 +32,7 @@ class MassAssignmentIT extends AuthzIntegrationSupport {
         assertThat(result.getResponse().getStatus()).isEqualTo(201);
         JsonNode body = body(result);
         assertThat(body.get("id").asLong()).isNotEqualTo(victim.getId());
-        assertThat(body.get("role").asText()).isEqualTo("USER");
+        assertThat(body.get("role").asString()).isEqualTo("USER");
         Account created = accountRepository.findById(body.get("id").asLong()).orElseThrow();
         assertThat(created.getRole()).isEqualTo(Role.USER);
         assertThat(created.getStatus()).isEqualTo(AccountStatus.ACTIVE);

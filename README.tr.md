@@ -2,7 +2,7 @@
 
 [English](./README.md) | **Türkçe**
 
-EduCore, tek bir kurum için geliştirilmiş bir ders ve öğrenci yönetim sistemidir: **Spring Boot 3.5** API'si, **React Router 8** arayüzü ve **PostgreSQL**. Hesapları, dersleri ve ders kayıtlarını tutar; öğrenci ve dersleri satır düzeyinde raporlu CSV dosyalarından içe aktarır, imzalı webhook'lar gönderir, önceden oluşturulmuş (prerender) herkese açık bir ders kataloğu yayımlar ve hesabın oluşturulmasından silinmesine kadar tüm yaşam döngüsünü yönetir; silinmiş bir kişiyi hiçbir zaman geri getirmeyen yedekler de buna dahildir.
+EduCore, tek bir kurum için geliştirilmiş bir ders ve öğrenci yönetim sistemidir: **Spring Boot 4.1** API'si, **React Router 8** arayüzü ve **PostgreSQL**. Hesapları, dersleri ve ders kayıtlarını tutar; öğrenci ve dersleri satır düzeyinde raporlu CSV dosyalarından içe aktarır, imzalı webhook'lar gönderir, önceden oluşturulmuş (prerender) herkese açık bir ders kataloğu yayımlar ve hesabın oluşturulmasından silinmesine kadar tüm yaşam döngüsünü yönetir; silinmiş bir kişiyi hiçbir zaman geri getirmeyen yedekler de buna dahildir.
 
 > **Proje durumu:** 1.0.0 sürümü (2026-10-02, [CHANGELOG](CHANGELOG.md)). P0–P10 güçlendirme programı tamamlandı. Sürüm bir tehdit modeli, statik bir denetim ve saldırı testleriyle değerlendirildi; bulgular, düzeltmeleri ve kalan riskler [Güvenlik durumu](#güvenlik-durumu) bölümündedir. EduCore'u yerel makine dışında bir yerde çalıştırmadan önce bu bölümü okuyun.
 
@@ -41,21 +41,22 @@ Aşağıdaki her madde bu depodaki koda dayanır.
 
 | Katman | Teknoloji | Sürüm (kaynak) |
 |---|---|---|
-| Dil | Java | 21 (`pom.xml`, `Dockerfile`) |
-| Arka uç çatısı | Spring Boot: Web, Data JPA, Security, Validation, Batch, Integration (`spring-integration-file`, `spring-integration-jdbc`), Actuator | 3.5.16 (`pom.xml` parent) |
-| Kalıcılık | Hibernate ORM, Spring Batch | 6.6.53, 5.2.6 (Spring Boot BOM) |
-| Cloud | Spring Cloud OpenFeign | 2025.0.3 BOM (OpenFeign 4.3.3) |
+| Dil | Java | 25 (`pom.xml`, `Dockerfile`) |
+| Arka uç çatısı | Spring Boot: Web MVC, Data JPA, Security, Validation, Batch (JDBC job repository), Integration (`spring-integration-file`, `spring-integration-jdbc`), Actuator | 4.1.3 (`pom.xml` parent) |
+| Kalıcılık | Hibernate ORM, Spring Batch | 7.4.15, 6.0.6 (Spring Boot BOM) |
+| Cloud | Spring Cloud OpenFeign | 2025.1.5 BOM (OpenFeign 5.0.4) |
 | Belirteçler | jjwt (`jjwt-api`, `jjwt-impl`, `jjwt-jackson`) | 0.12.7 |
 | Hız sınırlama | Bucket4j (`bucket4j_jdk17-core`) ve Caffeine | 8.20.0; Caffeine Spring Boot BOM'dan |
-| Webhook taşıma | Apache HttpClient 5 / HttpCore 5 | 5.6.4 / 5.4.3 (`pom.xml` geçersiz kılmaları) |
-| API belgesi | springdoc-openapi (Swagger UI yalnızca `dev`) | 2.8.17 |
-| Güvenlik geçersiz kılmaları | Tomcat, Jackson BOM, PostgreSQL JDBC, Bouncy Castle | 10.1.60, 2.21.7, 42.7.12, 1.85 (`pom.xml` özellikleri) |
+| Webhook taşıma | Apache HttpClient 5 / HttpCore 5 | 5.6.5 / 5.4.4 (Spring Boot BOM) |
+| API belgesi | springdoc-openapi (Swagger UI yalnızca `dev`) | 3.2.1 |
+| JSON | Jackson 3 (uygulama); Jackson 2 yalnızca jjwt serileştiricisi olarak (`jjwt-jackson`) | 3.1.8; 2.21.8 (Spring Boot BOM) |
+| Sunucu ve sürücüler | Tomcat, PostgreSQL JDBC, Bouncy Castle | 11.0.27, 42.7.14 (Spring Boot BOM); 1.85.2 (Spring Cloud BOM) |
 | Metrikler | Micrometer Prometheus kayıt defteri | Spring Boot BOM |
-| Kalıp kod | Lombok | 1.18.40 |
+| Kalıp kod | Lombok | 1.18.48 (Spring Boot BOM) |
 | Veritabanı | PostgreSQL | `postgres:15`, özetle (digest) sabitlenmiş |
-| Göçler | Flyway Core + `flyway-database-postgresql` | 11.7.2 (Spring Boot BOM) |
-| Testler | JUnit 5, Testcontainers (PostgreSQL), Spring Batch Test, Spring Security Test, ArchUnit | Testcontainers 1.21.4 (Spring Boot BOM), ArchUnit 1.4.1 |
-| Kapsam ve SBOM | JaCoCo Maven eklentisi, CycloneDX Maven eklentisi | 0.8.15, 2.9.3 |
+| Göçler | Flyway Core + `flyway-database-postgresql` | 12.4.0 (Spring Boot BOM, `spring-boot-starter-flyway`) |
+| Testler | JUnit 5, Testcontainers (PostgreSQL), Spring Batch Test, Spring Security Test, ArchUnit | Testcontainers 2.0.5 (Spring Boot BOM), ArchUnit 1.4.1 |
+| Kapsam ve SBOM | JaCoCo Maven eklentisi, CycloneDX Maven eklentisi | 0.8.15, 2.9.3 (Spring Boot BOM) |
 | Derleme | Maven Wrapper | Maven 3.9.16 (`.mvn/wrapper/maven-wrapper.properties`) |
 | Ön yüz | React, React DOM; React Router (framework kipi, `@react-router/dev` ve `@react-router/node`) | ^19.2.7; ^8.5.3 |
 | Ön yüz veri ve formlar | `@tanstack/react-query` ^5.104.0, axios ^1.20.0, react-hook-form ^7.89.0, zod ^4.6.5 | `frontend/package.json` |

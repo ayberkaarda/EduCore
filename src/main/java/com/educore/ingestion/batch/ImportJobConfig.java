@@ -10,23 +10,23 @@ import com.educore.ingestion.IngestionLedger;
 import com.educore.repository.AccountRepository;
 import com.educore.repository.CourseRepository;
 import com.educore.service.AccountCredentialService;
-import org.springframework.batch.core.Job;
-import org.springframework.batch.core.Step;
 import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.Step;
 import org.springframework.batch.core.step.builder.StepBuilder;
-import org.springframework.batch.item.ItemProcessor;
-import org.springframework.batch.item.data.RepositoryItemWriter;
-import org.springframework.batch.item.data.builder.RepositoryItemWriterBuilder;
-import org.springframework.batch.item.file.FlatFileItemReader;
-import org.springframework.batch.item.file.FlatFileParseException;
-import org.springframework.batch.item.file.builder.FlatFileItemReaderBuilder;
-import org.springframework.batch.item.file.separator.DefaultRecordSeparatorPolicy;
-import org.springframework.batch.item.support.CompositeItemProcessor;
-import org.springframework.batch.item.support.SynchronizedItemStreamReader;
-import org.springframework.batch.item.validator.BeanValidatingItemProcessor;
-import org.springframework.batch.item.validator.ValidationException;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
+import org.springframework.batch.infrastructure.item.data.RepositoryItemWriter;
+import org.springframework.batch.infrastructure.item.data.builder.RepositoryItemWriterBuilder;
+import org.springframework.batch.infrastructure.item.file.FlatFileItemReader;
+import org.springframework.batch.infrastructure.item.file.FlatFileParseException;
+import org.springframework.batch.infrastructure.item.file.builder.FlatFileItemReaderBuilder;
+import org.springframework.batch.infrastructure.item.file.separator.DefaultRecordSeparatorPolicy;
+import org.springframework.batch.infrastructure.item.support.CompositeItemProcessor;
+import org.springframework.batch.infrastructure.item.support.SynchronizedItemStreamReader;
+import org.springframework.batch.infrastructure.item.validator.BeanValidatingItemProcessor;
+import org.springframework.batch.infrastructure.item.validator.ValidationException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -214,9 +214,7 @@ public class ImportJobConfig {
                 .recordSeparatorPolicy(new DefaultRecordSeparatorPolicy("\"", "\u0000"))
                 .lineMapper(lineMapper)
                 .build();
-        SynchronizedItemStreamReader<T> synchronizedReader = new SynchronizedItemStreamReader<>();
-        synchronizedReader.setDelegate(reader);
-        return new SanitizingItemReader<>(synchronizedReader);
+        return new SanitizingItemReader<>(new SynchronizedItemStreamReader<>(reader));
     }
 
     /** Bean Validation of the record; failures carry field names only ({@link InvalidRowException}). */
@@ -260,9 +258,10 @@ public class ImportJobConfig {
                 .skipLimit(ingestion.skipLimit())
                 .noRollback(ValidationException.class)
                 .listener(skipRecorder)
+                // Concurrent chunks on the executor's threads. Spring Batch 6 runs at most
+                // TaskExecutorRepeatTemplate.DEFAULT_THROTTLE_LIMIT (4) chunks at once; the default of
+                // educore.ingestion.threads is 4.
                 .taskExecutor(taskExecutor)
-                // Concurrent chunks; the executor has the same number of threads.
-                .throttleLimit(ingestion.threads())
                 .build();
     }
 }

@@ -1,13 +1,13 @@
 package com.educore.security;
 
 import com.educore.support.AbstractIntegrationTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalManagementPort;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.TestPropertySource;
+import tools.jackson.databind.ObjectMapper;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -44,7 +44,7 @@ class HttpsRedirectIT extends AbstractIntegrationTest {
         assertThat(response.headers().firstValue("Strict-Transport-Security")).isEmpty();
         assertThat(response.headers().firstValue("Content-Type")).hasValueSatisfying(
                 type -> assertThat(type).startsWith("application/problem+json"));
-        assertThat(JSON.readTree(response.body()).get("code").asText()).isEqualTo("request/https-required");
+        assertThat(JSON.readTree(response.body()).get("code").asString()).isEqualTo("request/https-required");
         // Written before Spring Security's header writer runs, the answer still carries the full policy.
         assertThat(response.headers().firstValue("Content-Security-Policy")).contains(SecurityHeaders.API_CSP);
         assertThat(response.headers().firstValue("X-Content-Type-Options")).contains("nosniff");
@@ -97,7 +97,7 @@ class HttpsRedirectIT extends AbstractIntegrationTest {
             // Neither IP deny rules nor rate limits apply there: a protected endpoint answers the plain 401.
             HttpResponse<String> metrics = get(managementPort, "/actuator/metrics", null);
             assertThat(metrics.statusCode()).isEqualTo(401);
-            assertThat(JSON.readTree(metrics.body()).get("code").asText()).isEqualTo("auth/unauthenticated");
+            assertThat(JSON.readTree(metrics.body()).get("code").asString()).isEqualTo("auth/unauthenticated");
         }
     }
 
