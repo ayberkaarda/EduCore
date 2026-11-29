@@ -44,6 +44,14 @@ jobs:
             maven-${{ runner.os }}-
             setup-java-${{ runner.os }}-x64-maven-
 
+      # The Maven distribution the wrapper downloads (repo.maven.apache.org is rate-limited for runners as well).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            setup-java-${{ runner.os }}-x64-maven-wrapper-
+
       # Unit tests, Testcontainers integration tests (Docker is available on the runner), ArchUnit, the OpenAPI
       # drift check, and the JaCoCo coverage rule on auth/security/ipaccess/ingestion (jacoco:check fails the build).
       - name: mvn verify
@@ -91,6 +99,14 @@ jobs:
           restore-keys: |
             maven-${{ runner.os }}-
             setup-java-${{ runner.os }}-x64-maven-
+
+      # The Maven distribution the wrapper downloads (repo.maven.apache.org is rate-limited for runners as well).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            setup-java-${{ runner.os }}-x64-maven-wrapper-
 
       # src/test/java/com/educore/attacks/**: excluded from the default build (pom.xml excludedGroups) and run
       # here on their own. A failing test means an attack succeeded (each test's Javadoc describes the attack and the expected defence). Coverage

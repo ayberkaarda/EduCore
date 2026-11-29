@@ -70,6 +70,14 @@ jobs:
             maven-${{ runner.os }}-
             setup-java-${{ runner.os }}-x64-maven-
 
+      # The Maven distribution the wrapper downloads (repo.maven.apache.org is rate-limited for runners as well).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            setup-java-${{ runner.os }}-x64-maven-wrapper-
+
       # Trivy reads ~/.m2 to resolve the dependency tree; a populated cache avoids hundreds of
       # anonymous requests to Maven Central (which answers with HTTP 429 and blocks the runner IP).
       - name: Resolve dependencies into the local repository
