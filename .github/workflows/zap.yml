@@ -43,6 +43,8 @@ jobs:
             echo "EDUCORE_DB_NAME=educore_db"
             echo "EDUCORE_DB_USERNAME=educore_user"
             echo "EDUCORE_DB_PASSWORD=$(openssl rand -hex 24)"
+            echo "EDUCORE_DB_APP_USERNAME=educore_app"
+            echo "EDUCORE_DB_APP_PASSWORD=$(openssl rand -hex 24)"
             echo "EDUCORE_JWT_SECRET=$(openssl rand -base64 48 | tr -d '\n')"
             echo "EDUCORE_LOGIN_PEPPER=$(openssl rand -base64 48 | tr -d '\n')"
             echo "EDUCORE_ENCRYPTION_KEY=$(openssl rand -base64 32 | tr -d '\n')"
@@ -51,6 +53,13 @@ jobs:
             echo "EDUCORE_BOOTSTRAP_ADMIN_PASSWORD=$(openssl rand -base64 24 | tr -d '\n')"
             echo "EDUCORE_TLS_SOURCE=$tls"
           } > .env
+
+      # The backend runs as uid 10001; the bind-mounted ingestion folders must be writable for it
+      # (docker-compose.yml, csv_uploads volume comment).
+      - name: Prepare the ingestion folders
+        run: |
+          mkdir -p csv_uploads/inbox csv_uploads/processing csv_uploads/done csv_uploads/failed csv_uploads/staging
+          sudo chown -R 10001:10001 csv_uploads
 
       # The production overlay builds the edge from the live public API, which does not exist yet in a fresh job,
       # so the edge image is built with the mock catalog (base compose args) and the stack then starts without a
