@@ -9,8 +9,8 @@ import com.educore.ratelimit.RateLimitFilter;
 import com.educore.ratelimit.RateLimitStore;
 import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointRequest;
-import org.springframework.boot.actuate.health.HealthEndpoint;
+import org.springframework.boot.health.actuate.endpoint.HealthEndpoint;
+import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -25,8 +25,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.access.channel.SecureChannelProcessor;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.transport.HttpsRedirectFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -182,12 +182,9 @@ public class SecurityConfig {
 
         if (httpsRequired()) {
             // isSecure() is true for TLS on this server or for X-Forwarded-Proto: https sent by a trusted proxy
-            // (RemoteIpValve narrowed by ForwardedHeadersConfig). Plain HTTP answers 403 request/https-required.
-            SecureChannelProcessor secure = new SecureChannelProcessor();
-            secure.setEntryPoint(SecurityHeaders.httpsRequiredEntryPoint(problemResponseWriter));
-            http.requiresChannel(channel -> channel
-                    .channelProcessors(List.of(secure))
-                    .anyRequest().requiresSecure());
+            // (RemoteIpValve narrowed by ForwardedHeadersConfig). Plain HTTP answers 403 request/https-required,
+            // checked for every request before any other filter of this chain.
+            http.addFilterAt(new HttpsRequiredFilter(problemResponseWriter), HttpsRedirectFilter.class);
         }
 
         return http.build();

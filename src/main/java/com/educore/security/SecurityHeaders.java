@@ -1,10 +1,7 @@
 package com.educore.security;
 
-import com.educore.common.web.ProblemResponseWriter;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
-import org.springframework.security.web.access.channel.ChannelEntryPoint;
 import org.springframework.security.web.header.writers.CrossOriginOpenerPolicyHeaderWriter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 
@@ -49,19 +46,6 @@ public final class SecurityHeaders {
         } else {
             headers.httpStrictTransportSecurity(HeadersConfigurer.HstsConfig::disable);
         }
-    }
-
-    /**
-     * Answers a plain-HTTP request with 403 {@code request/https-required} instead of a redirect: an API
-     * client must not have its method, body and {@code Authorization} header replayed by a redirect, and
-     * browsers are redirected to HTTPS by the reverse proxy before they reach the API.
-     */
-    static ChannelEntryPoint httpsRequiredEntryPoint(ProblemResponseWriter writer) {
-        return (request, response) -> {
-            // This answer is written before Spring Security's header writer runs: set the policy here too.
-            writeNonHstsHeaders(response);
-            writer.write(request, response, HttpStatus.FORBIDDEN, HTTPS_REQUIRED, HTTPS_REQUIRED_TITLE);
-        };
     }
 
     /** Every header of {@link #apply} except HSTS (and Spring's cache defaults), for responses written early. */
