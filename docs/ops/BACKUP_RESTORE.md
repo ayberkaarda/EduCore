@@ -13,7 +13,7 @@ Security checklist item 20 (scheduled backups with a tested restore).
 
 | Path | Purpose |
 |---|---|
-| `infra/backup/Dockerfile` | Sidecar image: `postgres:15-alpine` (pinned digest) + `supercronic` + `rclone`; runs as uid 70, never root. |
+| `infra/backup/Dockerfile` | Sidecar image: `postgres:19-alpine` (pinned digest) + `supercronic` + `rclone`; runs as uid 70, never root. |
 | `infra/backup/bin/backup.sh` | One run: `pg_dump -Fc` piped through `gzip`, gzip and archive-TOC check, SHA-256 sidecar, weekly copy, retention, a dated copy of the erasure ledger, `csv_uploads/done` archive only with `BACKUP_ARCHIVE_CSV=true`, optional S3 upload, Prometheus textfile `metrics/educore_backup.prom`. |
 | `infra/backup/bin/backup-entrypoint.sh` | Turns the `educore_db_password` Docker secret into a private `PGPASSFILE` (mode 0600 in `/tmp`; `PGPASSWORD` is refused), then `schedule` (default, supercronic) or `backup-now` (one run, used by drills and CI). |
 | `infra/backup/bin/backup-health.sh` | Container healthcheck: unhealthy when the last complete backup is older than `BACKUP_MAX_AGE_HOURS` (26). |
@@ -153,6 +153,21 @@ the old pepper until every dump older than the rotation has aged out.
 6. Start the backend: `docker compose start educore-backend`; Flyway validates the schema, then the backend replays the erasure ledger before it serves (log line `Restore detected: erasure ledger replayed ...`; review any `accountsToReview`). Check `/actuator/health` and log in as an administrator (every user signs in again).
 7. CSV history is not restored: processed files are not kept (`educore.ingestion.retain-processed-days`), and `csv-done/` archives exist only with `BACKUP_ARCHIVE_CSV=true`. Never extract such an archive back into `csv_uploads/` after a purge: it would bring the purged students' rows back to disk.
 8. Record the achieved RPO (dump age) and RTO (elapsed time) in the incident notes.
+
+## Major version upgrade
+
+A new PostgreSQL major cannot open the data directory of an older one, and PostgreSQL 18+ images also keep the
+cluster in `/var/lib/postgresql/<major>/docker`, so `pgdata` is mounted at `/var/lib/postgresql`. To move an
+existing deployment to the major in `docker-compose.yml` (PostgreSQL 19 today):
+
+1. With the old images still in place, take a fresh dump: `docker compose run --rm backup backup-now`, and check
+   it with `scripts/backup/verify-latest.sh`.
+2. Stop the stack and set the old data volume aside (rename or delete it; it is not reused).
+3. Start the database on the new image (it initialises an empty cluster and the runtime role), then restore the
+   dump with `scripts/backup/restore.sh --yes <file>` and start the backend as in the restore procedure above.
+
+A development stack without data to keep only needs `docker compose down -v` before the next `up`. The backup
+sidecar's client major must be at least the server's, so `infra/backup/Dockerfile` moves together with the server.
 
 ## Quarterly drill checklist
 

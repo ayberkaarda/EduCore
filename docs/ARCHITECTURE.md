@@ -1,7 +1,7 @@
 # EduCore Architecture
 
 This document describes the system as it is implemented in this repository: a Spring Boot 4.1 / Java 25
-backend (`src/main/java/com/educore`), a React Router 7 frontend (`frontend/`), PostgreSQL 15, and the Docker
+backend (`src/main/java/com/educore`), a React Router 7 frontend (`frontend/`), PostgreSQL 19, and the Docker
 Compose deployment (`docker-compose*.yml`, `infra/`). The reasons behind the main choices are recorded as
 Architecture Decision Records in [`docs/adr/`](adr/README.md).
 
@@ -55,7 +55,7 @@ flowchart LR
       Wx["weather"]
       Common["common, config, entity, repository, service"]
     end
-    DB[("postgres-db: PostgreSQL 15")]
+    DB[("postgres-db: PostgreSQL 19")]
     Backup["backup sidecar: pg_dump, supercronic, rclone"]
     CSV[["./csv_uploads bind mount"]]
   end
@@ -517,7 +517,7 @@ flowchart LR
     subgraph Net["educore-network bridge 172.30.42.0/24, dynamic range 172.30.42.128/25"]
       FE["educore-frontend nginx-unprivileged, static IP 172.30.42.10, listens 8080 and 8443"]
       BE["educore-backend uid 10001, API 8080, management 9090"]
-      PG[("postgres-db postgres:15, volume pgdata")]
+      PG[("postgres-db postgres:19, volume pgdata")]
       BK["backup sidecar, volume educore_backups"]
       CB["certbot, profile certbot"]
     end
