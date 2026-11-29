@@ -64,6 +64,8 @@ services:
         # Local builds skip tests: the integration tests need a Docker socket inside the build
         # (see the Dockerfile header and docs/ops/CI.md); CI builds this image with tests.
         SKIP_TESTS: "true"
+        # Optional Maven Central mirror for the build stage (CI sets it; see the Dockerfile header).
+        MAVEN_MIRROR_URL: ${MAVEN_MIRROR_URL:-}
     container_name: educore-app
     # Restart after a crash or -XX:+ExitOnOutOfMemoryError (docs/ops/COST_GUARDRAILS.md).
     restart: unless-stopped
