@@ -32,7 +32,17 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
-          cache: maven
+
+      # Restores the newest Maven cache even when pom.xml changed, so a dependency bump downloads only what
+      # changed; a cold cache fetches the whole tree and Maven Central rate-limits runners (HTTP 429).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          # The second prefix reuses caches saved by setup-java's built-in maven cache before this step existed.
+          restore-keys: |
+            maven-${{ runner.os }}-
+            setup-java-${{ runner.os }}-x64-maven-
 
       # Unit tests, Testcontainers integration tests (Docker is available on the runner), ArchUnit, the OpenAPI
       # drift check, and the JaCoCo coverage rule on auth/security/ipaccess/ingestion (jacoco:check fails the build).
@@ -70,7 +80,17 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
-          cache: maven
+
+      # Restores the newest Maven cache even when pom.xml changed, so a dependency bump downloads only what
+      # changed; a cold cache fetches the whole tree and Maven Central rate-limits runners (HTTP 429).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          # The second prefix reuses caches saved by setup-java's built-in maven cache before this step existed.
+          restore-keys: |
+            maven-${{ runner.os }}-
+            setup-java-${{ runner.os }}-x64-maven-
 
       # src/test/java/com/educore/attacks/**: excluded from the default build (pom.xml excludedGroups) and run
       # here on their own. A failing test means an attack succeeded (each test's Javadoc describes the attack and the expected defence). Coverage
