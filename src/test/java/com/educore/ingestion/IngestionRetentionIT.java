@@ -54,6 +54,10 @@ class IngestionRetentionIT extends IngestionIntegrationSupport {
     static void retainProcessedFiles(DynamicPropertyRegistry registry) {
         registry.add("educore.ingestion.retain-processed-days", () -> "3");
         registry.add("educore.ingestion.retain-failed-days", () -> "7");
+        // This context shares the ingestion folders of the other ingestion tests and stays cached after this
+        // class ran; a running poller here would pick up their inbox files and keep them in done/ (retained),
+        // which broke IngestionDirectoryProtocolIT depending on the class order. These tests import directly.
+        registry.add("educore.ingestion.poller-enabled", () -> "false");
     }
 
     @AfterEach
