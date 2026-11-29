@@ -18,7 +18,7 @@ set -euo pipefail
 export MSYS_NO_PATHCONV=1
 
 root="$(cd "$(dirname "$0")/../../.." && pwd)"
-IMAGE="${DRILL_IMAGE:-postgres:15-alpine@sha256:f7d23353e1b15400d22ebe31189f4d314b87a4c129cc400c8c2d8d4ca127bf81}"
+IMAGE="${DRILL_IMAGE:-postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f}"
 name="educore-restore-drill-$$"
 work="$(mktemp -d)"
 db="drill_db"
