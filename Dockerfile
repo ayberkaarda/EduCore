@@ -47,7 +47,10 @@ WORKDIR /app
 # /var/lib/educore is the mount point of the erasure ledger volume (docker-compose.yml); a new named volume
 # inherits its owner, so the backend can append to the ledger; the backup sidecar (uid 70) may read it
 # (keyed digests only, no personal data).
-RUN addgroup -S -g 10001 educore \
+# Apply Alpine security fixes published after the pinned base digest (the CI image scan fails on
+# fixable HIGH/CRITICAL findings).
+RUN apk upgrade --no-cache \
+    && addgroup -S -g 10001 educore \
     && adduser -S -D -H -u 10001 -G educore educore \
     && mkdir -p /app/csv_uploads/inbox /app/csv_uploads/processing /app/csv_uploads/done /app/csv_uploads/failed /app/csv_uploads/staging \
     && chown -R educore:educore /app \
