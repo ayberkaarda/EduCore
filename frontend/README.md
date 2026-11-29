@@ -1,6 +1,6 @@
 # EduCore frontend
 
-React 19 and React Router 7 in framework mode (`ssr: false`), built with Vite. Decision D-03 (option A): the public
+React 19 and React Router 8 in framework mode (`ssr: false`), built with Vite. Decision D-03 (option A): the public
 route `/` is prerendered to static HTML at build time; everything under `/app` is a client-rendered single-page
 app. There is no Node runtime in production.
 
