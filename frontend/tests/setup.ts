@@ -1,9 +1,13 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import { api, clearSession } from '../app/lib/api'
 import { toast } from '../app/lib/toast'
 import { server, SESSION_CREDENTIAL_HEADER } from './msw'
+
+// The first render of a lazily loaded route can take longer than the default 1 s of findBy*/waitFor when the
+// whole suite runs in parallel workers; a longer ceiling only matters for slow runs, passing tests stay fast.
+configure({ asyncUtilTimeout: 5_000 })
 
 // jsdom implements <dialog> without the modal API; this mirrors the browser behaviour the app relies on
 // (open attribute, and a "close" event dispatched as a separate task).

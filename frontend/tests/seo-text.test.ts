@@ -43,6 +43,11 @@ describe('public URL scheme (docs/seo/I18N.md)', () => {
     expect(localeFromPath('/en')).toBe('en')
     expect(localeFromPath('/en/faq')).toBe('en')
     expect(localeFromPath('/english')).toBe('tr')
+    // Single-fetch data URLs, which React Router 8 passes to loaders during prerendering.
+    expect(localeFromPath('/en.data')).toBe('en')
+    expect(localeFromPath('/en/courses.data')).toBe('en')
+    expect(localeFromPath('/_.data')).toBe('tr')
+    expect(localeFromPath('/courses.data')).toBe('tr')
     expect(neutralPath('/en/faq')).toBe('/faq')
     expect(neutralPath('/en')).toBe('/')
     expect(absoluteUrl('https://educore.example.org', '/')).toBe('https://educore.example.org/')
