@@ -61,7 +61,7 @@ Aşağıdaki her madde bu depodaki koda dayanır.
 | Ön yüz veri ve formlar | `@tanstack/react-query` ^5.104.0, axios ^1.20.0, react-hook-form ^7.89.0, zod ^4.6.5 | `frontend/package.json` |
 | Arayüz yardımcıları | lucide-react ^1.23.0, `@fontsource/ibm-plex-sans` ve `@fontsource/ibm-plex-mono` ^5.0.0 | `frontend/package.json` |
 | Ön yüz derleme ve test | TypeScript ~5.9.3, Vite ^8.1.1, ESLint ^10.6.0, Vitest ^5.0.3, Testing Library, MSW ^3.0.1, Lighthouse CI ^0.15.1 | `frontend/package.json` (Node 24 ya da üstü) |
-| Konteynerler | Derleme `maven:3.9-eclipse-temurin-21`, çalışma `eclipse-temurin:21-jre-alpine` (uid 10001); derleme `node:24-alpine`, çalışma `nginxinc/nginx-unprivileged:1.30-alpine`; hepsi özetle sabitlenmiş | `Dockerfile`, `frontend/Dockerfile` |
+| Konteynerler | Derleme `maven:3.9-eclipse-temurin-25`, çalışma `eclipse-temurin:25-jre-alpine` (uid 10001); derleme `node:24-alpine`, çalışma `nginxinc/nginx-unprivileged:1.30-alpine`; hepsi özetle sabitlenmiş | `Dockerfile`, `frontend/Dockerfile` |
 | Uç katman ve operasyon | nginx (TLS uç katmanı), certbot v5.8.0, `pg_dump`, supercronic ve rclone içeren yedekleme yan konteyneri | `docker-compose.prod.yml`, `infra/` |
 
 ## Mimari
@@ -518,7 +518,7 @@ Vite geliştirme sunucusu 3000 portunda çalışır (`dev` profilinin CORS ve ye
 
    Tek bir yerel veritabanı kullanıcısıyla, bu dört rol değişkeni yerine `EDUCORE_DB_USERNAME` ve `EDUCORE_DB_PASSWORD` tanımlayın: bağlantı havuzu bunlara geri düşer ve Flyway havuzun rolünü kullanır (iki farklı rolü yalnızca `prod` zorunlu tutar). `EDUCORE_LOGIN_PEPPER`, `EDUCORE_ENCRYPTION_KEY` ve `EDUCORE_ERASURE_LEDGER_FILE` `dev` profilinde isteğe bağlıdır. İlk ikisi verilmezse süreç başına rastgele bir değer kullanılır: kilit sayaçları sıfırlanır ve kayıtlı webhook anahtarları yeniden başlatmada okunamaz. Üçüncüsü verilmezse defter dosyası yazılmaz.
 
-3. Arka ucu çalıştırın (Java 21). 8080 portunda, Actuator ise 9090 portunda dinler:
+3. Arka ucu çalıştırın (Java 25). 8080 portunda, Actuator ise 9090 portunda dinler:
 
    ```bash
    ./mvnw spring-boot:run
