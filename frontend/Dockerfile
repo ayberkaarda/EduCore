@@ -38,6 +38,14 @@ FROM nginxinc/nginx-unprivileged:1.30-alpine@sha256:ed04ec1ff34502c339ee5c3ae3f8
 # fixable HIGH/CRITICAL findings); the image drops back to the unprivileged user below.
 USER root
 RUN apk upgrade --no-cache
+# The base image pins nginx and its dynamic modules to the nginx.org build it shipped with, so apk upgrade
+# cannot move them. EduCore loads none of the modules (no load_module in frontend/nginx.conf or
+# infra/nginx/), so they are removed, and nginx itself is upgraded from the nginx.org repository whose
+# signing key the base image already trusts. This image is also the production TLS edge.
+RUN apk del --no-cache nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt \
+    && apk add --no-cache \
+      --repository "https://nginx.org/packages/alpine/v$(cut -d. -f1,2 /etc/alpine-release)/main" \
+      "nginx>=1.30.7"
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/site /usr/share/nginx/html
 
