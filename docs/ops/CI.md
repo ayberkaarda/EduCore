@@ -100,9 +100,11 @@ the configuration says. Findings and their dispositions are in docs/security/ZAP
 - Create `v*` tags only from a green `release/**` or `main` commit. A tag build publishes the backend image.
 
 All third-party actions are pinned by commit SHA (version in a trailing comment); tool images (Trivy,
-gitleaks) and every Dockerfile/compose base image are pinned by digest. `.github/dependabot.yml` opens weekly
-PRs for Maven, npm (`/frontend`), Docker (`/`, `/frontend`, `/infra/backup`), docker-compose and GitHub
-Actions; minor and patch updates are grouped. Workflows run with `permissions: contents: read` and
+gitleaks) and every Dockerfile/compose base image are pinned by digest. `.github/dependabot.yml` covers Maven,
+npm (`/frontend`), Docker (`/`, `/frontend`, `/infra/backup`), docker-compose and GitHub Actions in security-only
+mode: `open-pull-requests-limit: 0` turns off routine version updates, and Dependabot security updates (enabled
+in the repository settings) open a PR only when an advisory affects a dependency. Spring Boot and Spring Cloud
+are one group because they only work in matching pairs. Workflows run with `permissions: contents: read` and
 `persist-credentials: false`.
 
 ## Dependency scanner: Trivy (chosen over OWASP dependency-check-maven)

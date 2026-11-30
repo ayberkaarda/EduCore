@@ -42,9 +42,9 @@ Aşağıdaki her madde bu depodaki koda dayanır.
 | Katman | Teknoloji | Sürüm (kaynak) |
 |---|---|---|
 | Dil | Java | 25 (`pom.xml`, `Dockerfile`) |
-| Arka uç çatısı | Spring Boot: Web MVC, Data JPA, Security, Validation, Batch (JDBC job repository), Integration (`spring-integration-file`, `spring-integration-jdbc`), Actuator | 4.1.3 (`pom.xml` parent) |
+| Arka uç çatısı | Spring Boot: Web MVC, Data JPA, Security, Validation, Batch (JDBC job repository), Integration (`spring-integration-file`, `spring-integration-jdbc`), Actuator | 4.2.0 (`pom.xml` parent) |
 | Kalıcılık | Hibernate ORM, Spring Batch | 7.4.15, 6.0.6 (Spring Boot BOM) |
-| Cloud | Spring Cloud OpenFeign | 2025.1.5 BOM (OpenFeign 5.0.4) |
+| Cloud | Spring Cloud OpenFeign | 2026.0.0 BOM (OpenFeign 5.1.0) |
 | Belirteçler | jjwt (`jjwt-api`, `jjwt-impl`, `jjwt-jackson`) | 0.12.7 |
 | Hız sınırlama | Bucket4j (`bucket4j_jdk17-core`) ve Caffeine | 8.20.0; Caffeine Spring Boot BOM'dan |
 | Webhook taşıma | Apache HttpClient 5 / HttpCore 5 | 5.6.5 / 5.4.4 (Spring Boot BOM) |
