@@ -1,8 +1,7 @@
 package com.educore.config;
 
 import com.educore.security.TrustedProxies;
-import org.apache.catalina.Valve;
-import org.apache.catalina.valves.RemoteIpValve;
+import org.springframework.boot.tomcat.RemoteIp;
 import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
 import org.springframework.boot.web.server.WebServerFactoryCustomizer;
 import org.springframework.context.annotation.Bean;
@@ -14,8 +13,12 @@ import org.springframework.core.Ordered;
  * trusts every private, loopback and link-local peer. This customizer narrows it to exactly
  * {@code educore.ipaccess.trusted-proxies}: only such a peer can change the request's remote address
  * ({@code X-Forwarded-For}) or scheme ({@code X-Forwarded-Proto}, which {@code requiresSecure} relies on).
- * With no trusted proxy configured, the valve trusts no peer. It runs after Spring Boot's own Tomcat
- * customizer, which adds the valve.
+ * With no trusted proxy configured, the valve trusts no peer.
+ *
+ * <p>Since Spring Boot 4.2 the valve is built when the server starts, from the factory's {@link RemoteIp}
+ * settings, so the proxy list is set there (keeping the configured header names); it is no longer an engine
+ * valve that a customizer could change. The customizer runs after Spring Boot's own Tomcat customizer, which
+ * fills in those settings from {@code server.tomcat.remoteip.*}.
  */
 @Configuration(proxyBeanMethods = false)
 public class ForwardedHeadersConfig {
@@ -36,12 +39,10 @@ public class ForwardedHeadersConfig {
 
         @Override
         public void customize(TomcatServletWebServerFactory factory) {
-            for (Valve valve : factory.getEngineValves()) {
-                if (valve instanceof RemoteIpValve remoteIp) {
-                    remoteIp.setInternalProxies(internalProxies);
-                    remoteIp.setTrustedProxies(null);
-                }
-            }
+            RemoteIp current = factory.getRemoteIp() != null ? factory.getRemoteIp() : RemoteIp.DEFAULTS;
+            // An empty internal-proxies pattern makes the valve trust no peer; no "trusted" (non-internal) hops.
+            factory.setRemoteIp(new RemoteIp(current.header(),
+                    new RemoteIp.Proxies(internalProxies, null), current.usage()));
         }
 
         @Override
