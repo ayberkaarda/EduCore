@@ -11,16 +11,23 @@ updates:
     open-pull-requests-limit: 3
     groups:
       # Spring Boot and the Spring Cloud release train only work in matching pairs (Boot 4.2 needs Cloud 2026.0
-      # and the other way round), so they always arrive together, whatever the update type. A dependency joins
-      # the first group it matches, so this group comes first.
+      # and the other way round), so they always arrive together, whatever the update type. Dependabot does not
+      # pick the first matching group: it puts a dependency in the most specific one, and a group with
+      # update-types beats a pattern-only group. The update-type groups therefore exclude these patterns.
       spring-boot-cloud:
         patterns:
           - "org.springframework.boot:*"
           - "org.springframework.cloud:*"
       maven-minor-patch:
         update-types: ["minor", "patch"]
+        exclude-patterns:
+          - "org.springframework.boot:*"
+          - "org.springframework.cloud:*"
       maven-major:
         update-types: ["major"]
+        exclude-patterns:
+          - "org.springframework.boot:*"
+          - "org.springframework.cloud:*"
     commit-message:
       prefix: "build(deps)"
 
