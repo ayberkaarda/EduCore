@@ -42,9 +42,9 @@ Every item below maps to code in this repository.
 | Layer | Technology | Version (source) |
 |---|---|---|
 | Language | Java | 25 (`pom.xml`, `Dockerfile`) |
-| Backend framework | Spring Boot: Web MVC, Data JPA, Security, Validation, Batch (JDBC job repository), Integration (`spring-integration-file`, `spring-integration-jdbc`), Actuator | 4.1.3 (`pom.xml` parent) |
+| Backend framework | Spring Boot: Web MVC, Data JPA, Security, Validation, Batch (JDBC job repository), Integration (`spring-integration-file`, `spring-integration-jdbc`), Actuator | 4.2.0 (`pom.xml` parent) |
 | Persistence | Hibernate ORM, Spring Batch | 7.4.15, 6.0.6 (Spring Boot BOM) |
-| Cloud | Spring Cloud OpenFeign | 2025.1.5 BOM (OpenFeign 5.0.4) |
+| Cloud | Spring Cloud OpenFeign | 2026.0.0 BOM (OpenFeign 5.1.0) |
 | Tokens | jjwt (`jjwt-api`, `jjwt-impl`, `jjwt-jackson`) | 0.12.7 |
 | Rate limiting | Bucket4j (`bucket4j_jdk17-core`) with Caffeine | 8.20.0; Caffeine from the Spring Boot BOM |
 | Webhook transport | Apache HttpClient 5 / HttpCore 5 | 5.6.5 / 5.4.4 (Spring Boot BOM) |

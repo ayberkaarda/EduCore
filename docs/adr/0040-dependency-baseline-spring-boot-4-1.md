@@ -57,6 +57,10 @@ Negative:
 - The fault-tolerant chunk step uses a builder that Spring Batch 6 deprecates; moving to the new chunk-oriented
   step is a separate change because its skip and concurrency model differ.
 
+Update 2026-11-30: Boot 4.2.0 and Spring Cloud 2026.0.0 (OpenFeign 5.1.0) are adopted together. Each one alone
+fails Spring Cloud's compatibility check at context start-up, so they are always bumped in the same change
+(`.github/dependabot.yml` groups them).
+
 Revert: set the parent version, `spring-cloud.version` and `springdoc.version` back, restore the 3.x starters and
 the overrides in `pom.xml`, revert the Jackson 3 and Batch 6 imports, `HttpsRequiredFilter` and `V43`.
 
