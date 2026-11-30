@@ -1,6 +1,6 @@
-# Weekly dependency, base-image digest and GitHub Actions updates (docs/ops/CI.md).
-# Updates are grouped per ecosystem to keep the PR count reviewable: one PR for minor and patch updates and one
-# for major updates, which needs a changelog review before it is merged.
+# Security updates only (docs/ops/CI.md). open-pull-requests-limit: 0 turns off routine version updates;
+# Dependabot security updates ignore that limit and still open a PR when an advisory affects a dependency,
+# using the groups and ignore rules below. Raise the limit to get weekly version updates again.
 version: 2
 updates:
   - package-ecosystem: maven
@@ -8,7 +8,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 0
     groups:
       # Spring Boot and the Spring Cloud release train only work in matching pairs (Boot 4.2 needs Cloud 2026.0
       # and the other way round), so they always arrive together, whatever the update type. Dependabot does not
@@ -36,7 +36,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 0
     groups:
       npm-minor-patch:
         update-types: ["minor", "patch"]
@@ -62,6 +62,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    open-pull-requests-limit: 0
     # The JDK follows LTS releases only (21, 25, ...), so major tag bumps such as 26 (and Maven 4) are ignored and the next
     # LTS is adopted deliberately. Digest and patch updates within the current major still arrive.
     ignore:
@@ -77,6 +78,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    open-pull-requests-limit: 0
     commit-message:
       prefix: "build(docker)"
 
@@ -85,6 +87,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    open-pull-requests-limit: 0
     groups:
       github-actions:
         patterns: ["*"]
